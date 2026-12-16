@@ -1,0 +1,86 @@
+---
+name: laravel-oblio-development
+description: >
+  Configure and apply the Laravel Oblio package (Oblio.eu invoicing API) in Laravel applications:
+  authorization, nomenclatures, invoices/proformas/notices, collect, cancel/restore/delete, e-Factura (SPV) and webhooks.
+license: MIT
+metadata:
+  author: Ivan Stoianov
+---
+
+# Laravel Oblio
+
+Use this skill when a Laravel application needs to issue or manage documents through the Oblio.eu API using `directsoft/laravel-oblio`.
+
+## Primary Goal
+
+- apply the `Oblio\Oblio\Facades\Oblio` facade and the payload builders in the smallest correct way
+
+## Workflow
+
+### 1. Configure
+
+- set `OBLIO_CLIENT_ID` (login e-mail), `OBLIO_CLIENT_SECRET` (Oblio > Setari > Date Cont) and `OBLIO_CIF` (default company)
+- `OBLIO_DRIVER`: `oblio` (real API), `log` (logs requests), `null` (no-op, use in tests)
+- optional: `php artisan vendor:publish --tag="oblio-config"`
+
+### 2. Authorization (automatic)
+
+With `OBLIO_CLIENT_ID` and `OBLIO_CLIENT_SECRET` set, tokens are requested, cached (Laravel cache, per client id) and renewed automatically; a 401 triggers one refresh and retry. Do not write token caching code.
+
+For other Oblio accounts (multi-tenant) use an isolated instance with its own automatic token:
+
+```php
+$oblio = Oblio::withCredentials($tenant->oblio_email, $tenant->oblio_secret);
+$oblio->createInvoice($invoice);
+```
+
+Manual tokens still work and take precedence: `Oblio::withToken($token)` (string or `AccessToken` from `Oblio::authorize()`). `Oblio::forgetToken()` drops a cached token. Bind `Oblio\Oblio\Auth\TokenStore` to store tokens elsewhere (also implement `LocksTokens` for cross-process locking). Without credentials and token, API calls throw `UnexpectedValueException`.
+
+### 3. Call the API
+
+- nomenclatures: `companies()`, `vatRates()`, `clients($filters)`, `products($filters)`, `series()`, `languages()`, `management()`; each returns a `Collection` of typed readonly DTOs (`VatRateData`, `ClientData`, `ProductData` with `stock`, ...) from `Data\Responses`, with numbers/flags already cast and the original payload in `->raw`
+- create: `createInvoice()`, `createProforma()`, `createNotice()` with the readonly DTOs `Data\Requests\Invoice` / `Proforma` / `Notice` (named arguments; `cif`, `seriesName`, `client` required) or a plain array; return `DocumentData` (`seriesName`, `number`, `link`)
+- manage: `getDocument`, `cancelDocument`, `restoreDocument`, `deleteDocument` (take `Enums\DocumentType`), `collectInvoice`, `listInvoices(new InvoiceListFilter(issuedAfter: '2026-01-01', collected: false, page: 0))` returns `Collection<InvoiceData>`
+- SPV: `sendEinvoice()` returns `EinvoiceStatusData` (`->status()` enum, `isSent()`, `hasErrors()`), `downloadEinvoice()` (raw archive string)
+- webhooks: `createWebhook(WebhookTopic, $url, $apiKey)`, `webhooks()`, `deleteWebhook($id)`; answer verification with `Oblio::webhookVerificationResponse($request)`
+- every method taking a CIF defaults to `config('oblio.cif')`; with neither set it throws `Oblio\Oblio\Exceptions\OblioCifMissingException`
+
+## Examples
+
+```php
+use Oblio\Oblio\Data\Requests\{Client, Collect, Invoice, Product};
+use Oblio\Oblio\Enums\CollectType;
+
+$invoice = Oblio::createInvoice(new Invoice(
+    cif: config('oblio.cif'),
+    seriesName: 'FCT',
+    client: new Client(name: $order->company, cif: $order->cif, email: $order->email),
+    products: [new Product(name: 'Abonament', price: 100, vatName: 'Normala', vatPercentage: 19)],
+    collect: new Collect(type: CollectType::Card, documentNumber: (string) $payment->id),
+    idempotencyKey: 'order-'.$order->id,
+));
+```
+
+Testing in a consuming app:
+
+```php
+$fake = Oblio::fake(['docs/invoice' => ['seriesName' => 'FCT', 'number' => '0001']]);
+// ... run the code under test ...
+$fake->assertDocumentCreated(DocumentType::Invoice, fn (array $payload) => $payload['client']['cif'] === 'RO1');
+```
+
+Alternatives: `Http::fake()` on `www.oblio.eu/api/*`, or `OBLIO_DRIVER=null`.
+
+Artisan: `oblio:webhooks`, `oblio:webhooks:create {topic} {endpoint} --api-key= --cif=`, `oblio:webhooks:delete {id}`.
+
+## Anti-patterns
+
+- do not hardcode credentials; read them from config
+- do not request a new token on every call; cache it below its lifetime (rate limit: 30 requests / 10s, document creation 30 / 100s)
+- do not cache tokens manually or set tokens on the shared instance (there is no `setBearerToken()`); use `withCredentials()` (or `withToken()`)
+- 429 and connection errors are retried automatically (`OBLIO_RETRY_TIMES`), but document creation only when it has an `idempotencyKey`
+- use `idempotencyKey` when creating documents from retried jobs
+- catch `Oblio\Oblio\Exceptions\OblioException` for API errors instead of generic HTTP exceptions, or `OblioThrowable` for every package exception
+
+Full guide: `docs/` in the package (one page per API area).

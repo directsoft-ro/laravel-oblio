@@ -1,0 +1,32 @@
+# Release Notes
+
+## [Unreleased](https://github.com/directsoft/laravel-oblio/compare/v0.1.0...1.x)
+
+### Added
+- Full Oblio API coverage: authorization, nomenclatures, invoices/proformas/notices (create, get, cancel, restore, delete), collect, invoice list, e-Factura (SPV) and webhooks.
+- Immutable request DTOs with named arguments in `Oblio\Oblio\Data\Requests` (`Invoice`, `Proforma`, `Notice`, `Client`, `ClientLocation`, `Product`, `Discount`, `Collect`, `ReferenceDocument`, `InvoiceListFilter`), with `with()` for modified copies, and enums for fixed values.
+- Typed, immutable response DTOs in `Oblio\Oblio\Data\Responses` (`CompanyData`, `VatRateData`, `ClientData`, `ProductData`, `StockData`, `SeriesData`, `LanguageData`, `ManagementData`, `DocumentData`, `CollectData`, `InvoiceData`, `EinvoiceStatusData`, `WebhookData`, `AccessToken`). Each keeps the original payload in `raw`.
+- Automatic tokens: with `OBLIO_CLIENT_ID` / `OBLIO_CLIENT_SECRET` set, tokens are requested, cached per client id (`oblio.token` config), renewed before expiry and refreshed once on 401. Pluggable `TokenStore` (with optional `LocksTokens` for cross-process locking), `Oblio::forgetToken()`.
+- `Oblio::withCredentials()` and `Oblio::withToken()` for isolated, per-tenant driver instances. Cached drivers are forgotten between queued jobs.
+- `OblioFake::assertAuthorized()`.
+- Retries on HTTP 429 and connection errors (document creation only with an `idempotencyKey`).
+- `OblioCifMissingException` when no CIF is passed and `OBLIO_CIF` is not set.
+- `OblioException` with `isRateLimited()`, `isUnauthorized()` and `isConnectionError()`.
+- `Oblio::fake()` with assertions for testing applications.
+- `oblio:webhooks`, `oblio:webhooks:create` and `oblio:webhooks:delete` commands.
+- `log` driver with redaction of personal data, and a `null` driver.
+- Developer documentation in `docs/`.
+- `OblioThrowable` interface implemented by every package exception.
+
+### Changed
+
+- Removed `setBearerToken()`, `getBearerToken()`, `setTokenProvider()` and `getTokenProvider()`. Drivers are configured only through immutable copies: `withToken()` and `withTokenProvider()`. The shared instance, including the one created by `Oblio::fake()`, is never changed. `withToken('')` throws `InvalidArgumentException`.
+- `Oblio::fake()` replaces every driver (`oblio`, `log`, `null`), not only the default one.
+- The `null` and `log` drivers return a token valid for an hour, so it is cached instead of requested on every call.
+- `DocumentType::referenceType()` maps to `ReferenceDocumentType`.
+- Drivers now delegate to a `Transport` (`HttpTransport`, `LogTransport`, `NullTransport`, `Testing\FakeTransport`) instead of extending the HTTP driver. Configuration is injected by the manager. The `oblio`, `log` and `null` drivers are all `OblioDriver` with a different transport, and credentials are validated the same way on every driver.
+
+
+## [v0.1.0](https://github.com/directsoft/laravel-oblio/compare/...v0.1.0) - 202x-xx-xx
+
+Initial pre-release.

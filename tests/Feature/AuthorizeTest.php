@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Exceptions\OblioException;
+use Oblio\Oblio\Facades\Oblio;
+
+it('requests a token with form encoded credentials', function () {
+    Http::fake(['www.oblio.eu/api/authorize/token' => Http::response([
+        'access_token' => 'token-123', 'expires_in' => '3600', 'token_type' => 'Bearer', 'scope' => '', 'request_time' => '1540471129',
+    ])]);
+
+    $token = Oblio::authorize('me@example.com', 'secret');
+
+    expect($token->access_token)->toBe('token-123')
+        ->and($token->expires_in)->toBe(3600)
+        ->and($token->request_time)->toBe(1540471129)
+        ->and($token->expiresAt())->toBe(1540474729);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+        && $request->url() === 'https://www.oblio.eu/api/authorize/token'
+        && $request->isForm()
+        && $request['client_id'] === 'me@example.com'
+        && $request['client_secret'] === 'secret');
+});
+
+it('uses the configured credentials', function () {
+    config(['oblio.client_id' => 'cfg@example.com', 'oblio.client_secret' => 'cfg']);
+    Http::fake(['*' => Http::response(['access_token' => 't', 'expires_in' => 3600, 'token_type' => 'Bearer', 'scope' => '', 'request_time' => 1])]);
+
+    Oblio::authorize();
+
+    Http::assertSent(fn (Request $request): bool => $request['client_id'] === 'cfg@example.com');
+});
+
+it('rejects an invalid client id', function () {
+    Oblio::authorize('not-an-email', 'secret');
+})->throws(UnexpectedValueException::class);
+
+it('throws an oblio exception on failed requests', function () {
+    Http::fake(['*' => Http::response(['status' => 401, 'statusMessage' => 'Invalid credentials'], 401)]);
+
+    Oblio::authorize('me@example.com', 'wrong');
+})->throws(OblioException::class, 'Invalid credentials');
+
+it('requires a bearer token for api calls', function () {
+    config(['oblio.client_id' => null, 'oblio.client_secret' => null]);
+
+    Oblio::companies();
+})->throws(UnexpectedValueException::class, 'Bearer token is missing');
+
+it('validates credentials the same way on every driver', function (string $driver) {
+    app(\Oblio\Oblio\Oblio::class)->driver($driver)->authorize('not-an-email', 'secret');
+})->with(['oblio', 'log', 'null'])->throws(UnexpectedValueException::class);

@@ -1,0 +1,378 @@
+# Documents: invoices, proformas, notices
+
+## Creating documents
+
+| Oblio endpoint | Method | DTO |
+|---|---|---|
+| `POST /docs/invoice` | `Oblio::createInvoice()` | `Data\Requests\Invoice` |
+| `POST /docs/proforma` | `Oblio::createProforma()` | `Data\Requests\Proforma` |
+| `POST /docs/notice` | `Oblio::createNotice()` | `Data\Requests\Notice` |
+
+Payloads are immutable `readonly` DTOs built with named arguments. Property names match the Oblio field names, so the [Oblio API docs](https://www.oblio.eu/api) apply directly. Required fields have no default, so a missing `client` or product `price` is caught by PHP, your IDE and PHPStan.
+
+Each method also accepts a plain array with the Oblio field names. If `cif` is missing from an array, `OBLIO_CIF` is used. If that is not set either, `OblioCifMissingException` is thrown. They return `Oblio\Oblio\Data\Responses\DocumentData`:
+
+```php
+$doc->seriesName; // "FCT"
+$doc->number;     // "0051"
+$doc->link;       // PDF link
+```
+
+### Simple invoice
+
+```php
+use Oblio\Oblio\Data\Requests\{Client, Invoice, Product};
+use Oblio\Oblio\Facades\Oblio;
+
+$invoice = Oblio::createInvoice(new Invoice(
+    cif: 'RO12345678',
+    seriesName: 'FCT',
+    client: new Client(
+        name: 'Client SRL',
+        cif: 'RO37311090',
+        rc: 'J40/1/2020',
+        address: 'Str. Exemplu 1',
+        city: 'Bucuresti',
+        state: 'Bucuresti',
+        country: 'Romania',
+        email: 'contabilitate@client.ro',
+        vatPayer: true,
+        save: true,               // update the saved client in Oblio
+    ),
+    products: [
+        new Product(
+            name: 'Consultanta',
+            price: 500,
+            quantity: 2,
+            measuringUnit: 'ora',
+            vatName: 'Normala',
+            vatPercentage: 19,
+            vatIncluded: false,
+        ),
+    ],
+    dueDate: now()->addDays(15)->toDateString(),
+    idempotencyKey: 'order-'.$order->id,   // safe retries, no duplicates
+));
+```
+
+The same call with an array:
+
+```php
+Oblio::createInvoice([
+    'seriesName' => 'FCT',
+    'client' => ['name' => 'Client SRL', 'cif' => 'RO37311090'],
+    'products' => [['name' => 'Consultanta', 'price' => 500, 'quantity' => 2, 'vatName' => 'Normala', 'vatPercentage' => 19]],
+]);
+```
+
+### Reusing and changing a DTO: `with()`
+
+DTOs cannot be modified. `with()` returns a copy with some properties changed:
+
+```php
+$template = new Invoice(cif: $cif, seriesName: 'FCT', client: $client, language: 'EN', currency: 'EUR');
+
+Oblio::createInvoice($template->with(products: $items, idempotencyKey: 'order-1'));
+Oblio::createInvoice($template->with(products: $otherItems, idempotencyKey: 'order-2'));
+```
+
+Building a product list from a collection:
+
+```php
+products: $order->lines->map(fn ($line) => new Product(
+    name: $line->name,
+    price: $line->price,
+    quantity: $line->quantity,
+    code: $line->sku,
+    vatName: 'Normala',
+    vatPercentage: 19,
+))->all(),
+```
+
+### Client autocompleted from ANAF
+
+```php
+client: new Client(name: '-', cif: 'RO37311090', autocomplete: true),
+```
+
+### Individual (person) with CNP
+
+```php
+client: new Client(name: 'Ion Popescu', cif: '1900101123456', address: 'Str. A 2', city: 'Iasi', state: 'Iasi'),
+```
+
+### Client work point (BT-71…BT-80)
+
+```php
+use Oblio\Oblio\Data\Requests\ClientLocation;
+
+clientLocation: new ClientLocation(
+    name: 'Punct lucru Cluj',
+    identity: 'PL-01',
+    country: 'Romania',
+    state: 'Cluj',
+    city: 'Cluj-Napoca',
+    address: 'Str. B 3',
+    postalCode: '400000',
+),
+```
+
+### Discounts
+
+A discount is a line in `products`, applied to the product above it. With `discountAllAbove: true` it applies to every product above that has no discount.
+
+```php
+use Oblio\Oblio\Data\Requests\Discount;
+use Oblio\Oblio\Enums\DiscountType;
+
+products: [
+    new Product(name: 'Laptop', price: 4000),
+    new Product(name: 'Mouse', price: 100),
+    new Discount(name: 'Reducere 10%', discount: 10, discountType: DiscountType::Percentage, discountAllAbove: true),
+    new Discount(name: 'Voucher', discount: 50),   // fixed value (DiscountType::Value is the default)
+],
+```
+
+### Foreign currency and language
+
+```php
+new Invoice(
+    cif: $cif,
+    seriesName: 'FCT',
+    client: $client,
+    currency: 'EUR',
+    exchangeRate: 4.97,          // omit to use the company setting
+    language: 'EN',
+    products: [
+        new Product(name: 'Software license', price: 100, nameTranslation: 'Licenta software', measuringUnitTranslation: 'pcs'),
+    ],
+);
+```
+
+### Stock (goods from a warehouse)
+
+```php
+use Oblio\Oblio\Enums\ProductType;
+
+new Invoice(
+    cif: $cif,
+    seriesName: 'FCT',
+    client: $client,
+    workStation: 'Sediu',
+    useStock: true,
+    products: [
+        new Product(name: 'Cafea', price: 25, quantity: 3, code: 'CAF-1', management: 'Magazin', productType: ProductType::Goods),
+    ],
+);
+```
+
+### Invoice paid on issue
+
+```php
+use Oblio\Oblio\Data\Requests\Collect;
+use Oblio\Oblio\Enums\CollectType;
+
+collect: new Collect(type: CollectType::Card, documentNumber: $payment->reference),
+collect: new Collect(type: CollectType::Receipt, seriesName: 'CH'),   // receipt (chitanta): series required
+```
+
+### Invoice from a proforma
+
+```php
+use Oblio\Oblio\Data\Requests\ReferenceDocument;
+use Oblio\Oblio\Enums\ReferenceDocumentType;
+
+Oblio::createInvoice(new Invoice(
+    cif: $cif,
+    seriesName: 'FCT',
+    client: $client,
+    referenceDocument: new ReferenceDocument(ReferenceDocumentType::Proforma, 'PR', '0008'),
+));
+```
+
+`DocumentType` and `ReferenceDocumentType` name the same three documents. When you already have a `DocumentType`, convert it with `referenceType()`:
+
+```php
+new ReferenceDocument(DocumentType::Proforma->referenceType(), 'PR', '0008');
+```
+
+### Full credit note (storno)
+
+```php
+Oblio::createInvoice(new Invoice(
+    cif: $cif,
+    seriesName: 'FCT',
+    client: $client,
+    referenceDocument: new ReferenceDocument(ReferenceDocumentType::Invoice, 'FCT', '0051', refund: true),
+));
+```
+
+### Partial credit note
+
+```php
+Oblio::createInvoice(new Invoice(
+    cif: $cif,
+    seriesName: 'FCT',
+    client: new Client(name: 'Client SRL', cif: 'RO37311090'),
+    referenceDocument: new ReferenceDocument(ReferenceDocumentType::Invoice, 'FCT', '0051'),
+    products: [new Product(name: 'Consultanta', price: 500, quantity: -1)],
+));
+```
+
+### Manual number
+
+```php
+new Invoice(cif: $cif, seriesName: 'FCT', client: $client, products: $products, number: 120);
+// sends number=120 and disableAutoSeries=1
+```
+
+### Proforma and notice
+
+```php
+use Oblio\Oblio\Data\Requests\{Notice, Proforma};
+
+$proforma = Oblio::createProforma(new Proforma(
+    cif: $cif, seriesName: 'PR', client: $client, products: $products, dueDate: '2026-12-31',
+));
+
+$notice = Oblio::createNotice(new Notice(
+    cif: $cif, seriesName: 'AV', client: $client, products: $products, useStock: true,
+    deputyName: 'Ion Ionescu', deputyIdentityCard: 'IS123456', deputyAuto: 'IS-01-ABC',
+));
+```
+
+### DTO reference
+
+**Bold** fields are required.
+
+`Invoice`, `Proforma`, `Notice` (shared):
+
+| Property | Type | Notes |
+|---|---|---|
+| **`cif`** | string | issuing company |
+| **`seriesName`** | string | from `Oblio::series()` |
+| **`client`** | `Client`\|array | |
+| `products` | list of `Product`\|`Discount`\|array | default `[]` (a full storno needs none) |
+| `clientLocation` | `ClientLocation`\|array | |
+| `issueDate`, `dueDate` | `Y-m-d` | `issueDate` defaults to today |
+| `number` | int\|string | manual number, sets `disableAutoSeries=1` |
+| `language` | string | code from `Oblio::languages()`, default RO |
+| `precision` | int | 2 to 4 |
+| `currency`, `exchangeRate` | string, float | |
+| `issuerName`, `issuerId` | string | prepared by, CNP |
+| `deputyName`, `deputyIdentityCard`, `deputyAuto` | string | delegate |
+| `salesAgent` | string | sent as `selesAgent` (Oblio's spelling) |
+| `mentions`, `internalNote` | string | |
+| `workStation` | string | stock only |
+| `sendEmail` | bool | |
+| `orderNumber` | string | BT-13 |
+| `contractNumber`, `contractNumberDate` | string | BT-12 |
+| `receptionNotice`, `projectNumber`, `buyerIdentifier` | string | e-Factura references |
+| `clientAccountReference` | string | BT-19 |
+| `idempotencyKey` | string | de-duplication, enables safe retries |
+
+Only on `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `referenceDocument`, `collect`, `useStock`, `spvExtern`. Only on `Proforma`: `noticeNumber`. Only on `Notice`: `useStock`.
+
+`Product`: **`name`**, **`price`**, `quantity` (default 1), `code`, `codeClient`, `codeEAN`, `description`, `measuringUnit`, `currency`, `exchangeRate`, `vatName`, `vatPercentage`, `vatIncluded`, `management`, `productType` (`ProductType`), `nameTranslation`, `measuringUnitTranslation`, `save`.
+
+`Discount`: **`name`**, **`discount`**, `discountType` (default `DiscountType::Value`), `discountAllAbove`.
+
+`Client`: **`name`**, `cif`, `rc`, `code`, `address`, `state`, `city`, `country`, `iban`, `bank`, `email`, `phone`, `contact`, `vatPayer`, `save`, `autocomplete`.
+
+`ClientLocation`: **`name`**, **`identity`**, **`country`**, **`state`**, **`city`**, **`address`**, `postalCode`.
+
+`Collect`: **`type`** (`CollectType`), `seriesName`, `documentNumber`, `value`, `issueDate`, `mentions`.
+
+`ReferenceDocument`: **`type`** (`ReferenceDocumentType`), **`seriesName`**, **`number`**, `refund`.
+
+Booleans are sent as `0`/`1`, enums as their Oblio value, and null properties are left out.
+
+## Reading a document: `GET /docs/{type}`
+
+```php
+use Oblio\Oblio\Enums\DocumentType;
+
+$doc = Oblio::getDocument(DocumentType::Invoice, 'FCT', '0051');
+$doc->documentType; // "Factura"
+$doc->link;
+foreach ($doc->collects as $collect) {   // Collection<int, CollectData>
+    $collect->issueDate;
+    $collect->type;    // ?CollectType
+    $collect->number;
+    $collect->value;   // float
+}
+```
+
+`DocumentType` is `Invoice`, `Proforma` or `Notice`. The same applies to cancel, restore and delete.
+
+## Cancel and restore: `PUT /docs/{type}/cancel|restore`
+
+```php
+Oblio::cancelDocument(DocumentType::Invoice, 'FCT', '0051');
+Oblio::restoreDocument(DocumentType::Invoice, 'FCT', '0051');
+```
+
+## Delete: `DELETE /docs/{type}`
+
+Only the **last** document in a series can be deleted.
+
+```php
+Oblio::deleteDocument(DocumentType::Proforma, 'PR', '0008');
+Oblio::deleteDocument(DocumentType::Invoice, 'FCT', '0051', deleteCollect: true, idempotencyKey: 'del-0051');
+```
+
+## Collecting payment: `PUT /docs/invoice/collect`
+
+```php
+$doc = Oblio::collectInvoice('FCT', '0051', new Collect(
+    type: CollectType::PaymentOrder,
+    documentNumber: 'OP 7001',
+    value: 250,                 // partial; default is the full total
+    issueDate: '2026-12-16',
+));
+$doc->collects;
+```
+
+Collect types (`CollectType`): `Receipt` (Chitanta, needs `seriesName`), `FiscalReceipt`, `FiscalReceiptCard`, `OtherCash`, `PaymentOrder`, `PostalOrder`, `Card`, `Cheque`, `PromissoryNote`, `OtherBank`, `CashOnDelivery`.
+
+## Listing invoices: `GET /docs/invoice/list`
+
+```php
+use Oblio\Oblio\Data\Requests\InvoiceListFilter;
+
+$invoices = Oblio::listInvoices(new InvoiceListFilter(
+    issuedAfter: '2026-01-01',
+    issuedBefore: '2026-12-31',
+    client: ['cif' => 'RO37311090'],   // or email / phone / code
+    collected: false,                  // unpaid; null (default) = ignore
+    canceled: false,
+    withProducts: true,
+    withCollects: true,
+    withEinvoiceStatus: true,
+    orderBy: 'issueDate',
+    orderDir: 'DESC',
+    page: 0,                           // zero-based, perPage defaults to 100 (max)
+));   // Collection<int, InvoiceData>
+
+$total = $invoices->sum('total');
+
+foreach ($invoices as $invoice) {
+    $invoice->id;                // int
+    $invoice->seriesName.$invoice->number;
+    $invoice->total;             // float
+    $invoice->canceled;          // bool
+    $invoice->client?->name;     // ClientData (clientId, cif, email, ...)
+    $invoice->einvoiceStatus?->isSent();
+    $invoice->products;          // Collection<int, ProductData>, with withProducts
+    $invoice->collects;          // Collection<int, CollectData>, with withCollects
+}
+```
+
+`InvoiceData` has:
+- `id`, `seriesName`, `number`, `issueDate`, `dueDate`;
+- `currency`, `exchangeRate`, `total`, `precision`;
+- `draft`, `canceled`;
+- `link`, `einvoiceLink`;
+- `client`, `einvoiceStatus`, `products` and `collects`.
+
+Other fields Oblio returns (`issuerName`, `mentions`, ...) are in `$invoice->raw`. A plain array of filters works as well.

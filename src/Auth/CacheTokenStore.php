@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Oblio\Oblio\Auth;
+
+use Closure;
+use Illuminate\Contracts\Cache\Factory;
+use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Contracts\Cache\Repository;
+use Oblio\Oblio\Data\Responses\AccessToken;
+use Override;
+
+/**
+ * Keeps tokens in the Laravel cache until shortly before they expire.
+ */
+class CacheTokenStore implements LocksTokens, TokenStore
+{
+    public function __construct(
+        protected Factory $cache,
+        protected ?string $store = null,
+        protected int $leeway = 60,
+    ) {
+        //
+    }
+
+    #[Override]
+    public function get(string $key): ?AccessToken
+    {
+        $data = $this->repository()->get($key);
+
+        return is_array($data) ? AccessToken::fromArray($data) : null;
+    }
+
+    #[Override]
+    public function put(string $key, AccessToken $token): void
+    {
+        $ttl = $token->expiresAt() - time() - $this->leeway;
+
+        if ($ttl > 0) {
+            $this->repository()->put($key, $token->raw === [] ? $token->toArray() : $token->raw, $ttl);
+        }
+    }
+
+    #[Override]
+    public function forget(string $key): void
+    {
+        $this->repository()->forget($key);
+    }
+
+    /**
+     * Uses a cache lock when the cache store supports locks; otherwise runs the callback directly.
+     */
+    #[Override]
+    public function withLock(string $key, Closure $callback): mixed
+    {
+        $store = $this->repository()->getStore();
+
+        if (! $store instanceof LockProvider) {
+            return $callback();
+        }
+
+        try {
+            return $store->lock($key.':lock', 10)->block(5, $callback);
+        } catch (LockTimeoutException) {
+            return $callback();
+        }
+    }
+
+    protected function repository(): Repository
+    {
+        return $this->cache->store($this->store);
+    }
+}

@@ -137,9 +137,41 @@ products: $order->lines->map(fn ($line) => new Product(
 
 ### Client autocompleted from ANAF
 
+With `autocomplete: true`, Oblio fills in the company's data (name, address, etc.) automatically from the CIF, using the public registers. You no longer need to store that data in your app or keep it up to date.
+
 ```php
 client: new Client(name: '-', cif: 'RO37311090', autocomplete: true),
 ```
+
+**How it works:**
+
+- It only works for **Romanian companies**: `cif` must be the CIF of a Romanian company. For individuals (CNP) or foreign clients, fill in the data manually.
+- `name` is required by the DTO, so you send a placeholder (for example `'-'`). The real name arrives with the rest of the fetched data.
+- Fields the public registers don't have (`email`, `phone`, `contact`, `iban`, `bank`) are still yours to send.
+- The default is `false`: without `autocomplete`, Oblio uses exactly the data you send.
+
+**When to use it:** you only have the client's CIF (for example from a B2B checkout form), or you want the invoice to carry the current official data, to avoid e-Factura rejections caused by a wrong address or name.
+
+**Full example:**
+
+```php
+Oblio::createInvoice(new Invoice(
+    cif: config('oblio.cif'),
+    seriesName: 'FCT',
+    client: new Client(
+        name: '-',                        // placeholder, filled by autocomplete
+        cif: $order->company_cif,         // e.g. 'RO37311090'
+        email: $order->billing_email,     // not in the registers, send it yourself
+        autocomplete: true,
+        save: true,                       // update the client saved in Oblio
+    ),
+    products: $products,
+));
+```
+
+With `save: true`, Oblio also updates the client in the account's client list, so later invoices issued from the Oblio interface use the same data.
+
+> Validate the CIF before sending it (for example with its check digit). The Oblio documentation doesn't describe what happens when the CIF isn't found, so handle any API error like any other issuing error.
 
 ### Individual (person) with CNP
 

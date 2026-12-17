@@ -137,9 +137,41 @@ products: $order->lines->map(fn ($line) => new Product(
 
 ### Client completat automat din ANAF
 
+Cu `autocomplete: true`, Oblio preia automat datele firmei (denumire, adresă etc.) pe baza CIF-ului, din registrele publice. Nu mai trebuie să le ai salvate în aplicația ta și nici să le ții la zi.
+
 ```php
 client: new Client(name: '-', cif: 'RO37311090', autocomplete: true),
 ```
+
+**Cum funcționează:**
+
+- Merge doar pentru **firme din România**: `cif` trebuie să fie CIF-ul unei firme românești. Pentru persoane fizice (CNP) sau clienți din alte țări, completează datele manual.
+- `name` este obligatoriu în DTO, așa că trimiți un substituent (de exemplu `'-'`). Denumirea reală vine odată cu restul datelor preluate.
+- Câmpurile pe care registrele publice nu le au (`email`, `phone`, `contact`, `iban`, `bank`) le trimiți în continuare tu.
+- Valoarea implicită este `false`: fără `autocomplete`, Oblio folosește exact datele pe care le trimiți.
+
+**Când îl folosești:** ai doar CIF-ul clientului (de exemplu dintr-un formular de comandă B2B) sau vrei ca factura să aibă datele oficiale actuale, ca să eviți respingeri în e-Factura din cauza unei adrese sau denumiri greșite.
+
+**Exemplu complet:**
+
+```php
+Oblio::createInvoice(new Invoice(
+    cif: config('oblio.cif'),
+    seriesName: 'FCT',
+    client: new Client(
+        name: '-',                        // substituent, vine din autocompletare
+        cif: $order->company_cif,         // ex. 'RO37311090'
+        email: $order->billing_email,     // nu vine din registre, îl trimiți tu
+        autocomplete: true,
+        save: true,                       // actualizează clientul salvat în Oblio
+    ),
+    products: $products,
+));
+```
+
+Cu `save: true`, Oblio actualizează și clientul din nomenclatorul contului, astfel încât facturile următoare emise din interfață folosesc aceleași date.
+
+> Validează CIF-ul înainte de a-l trimite (de exemplu cu cifra de control). Documentația Oblio nu descrie ce se întâmplă dacă CIF-ul nu este găsit, așa că tratează orice eroare a API-ului ca pe orice altă eroare de emitere.
 
 ### Persoană fizică cu CNP
 

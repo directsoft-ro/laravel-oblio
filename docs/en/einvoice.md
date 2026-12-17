@@ -4,6 +4,11 @@
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Contents**
+
+- [Send an invoice to SPV: `POST /docs/einvoice`](#send-an-invoice-to-spv-post-docseinvoice)
+- [Download the SPV archive: `GET /docs/einvoice`](#download-the-spv-archive-get-docseinvoice)
+
 ## Send an invoice to SPV: `POST /docs/einvoice`
 
 ```php

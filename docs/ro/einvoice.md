@@ -4,6 +4,11 @@
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Cuprins**
+
+- [Trimiterea unei facturi în SPV: `POST /docs/einvoice`](#trimiterea-unei-facturi-în-spv-post-docseinvoice)
+- [Descărcarea arhivei SPV: `GET /docs/einvoice`](#descărcarea-arhivei-spv-get-docseinvoice)
+
 ## Trimiterea unei facturi în SPV: `POST /docs/einvoice`
 
 ```php

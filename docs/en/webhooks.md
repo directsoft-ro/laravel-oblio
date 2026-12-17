@@ -4,6 +4,14 @@
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Contents**
+
+- [1. Expose an endpoint](#1-expose-an-endpoint)
+- [2. Register: `POST /webhooks`](#2-register-post-webhooks)
+- [List: `GET /webhooks`](#list-get-webhooks)
+- [Delete: `DELETE /webhooks/{id}`](#delete-delete-webhooksid)
+- [Artisan](#artisan)
+
 Oblio calls your endpoint when a topic happens.
 
 | `WebhookTopic` | Value |

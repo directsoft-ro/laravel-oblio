@@ -4,6 +4,16 @@
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Contents**
+
+- [Automatic tokens (recommended)](#automatic-tokens-recommended)
+  - [Why the token is cached](#why-the-token-is-cached)
+- [Multiple accounts: `withCredentials()`](#multiple-accounts-withcredentials)
+- [Custom token storage](#custom-token-storage)
+- [Manual tokens](#manual-tokens)
+- [Without credentials or token](#without-credentials-or-token)
+- [Testing](#testing)
+
 Oblio uses OAuth 2 client credentials. A token is valid for `expires_in` seconds (3600). There is no refresh token: a new one is requested when it expires.
 
 ## Automatic tokens (recommended)

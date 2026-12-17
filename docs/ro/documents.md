@@ -4,6 +4,30 @@
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Cuprins**
+
+- [Crearea documentelor](#crearea-documentelor)
+  - [Factură simplă](#factură-simplă)
+  - [Refolosirea și modificarea unui DTO: `with()`](#refolosirea-și-modificarea-unui-dto-with)
+  - [Client completat automat din ANAF](#client-completat-automat-din-anaf)
+  - [Persoană fizică cu CNP](#persoană-fizică-cu-cnp)
+  - [Punct de lucru al clientului (BT-71…BT-80)](#punct-de-lucru-al-clientului-bt-71bt-80)
+  - [Reduceri](#reduceri)
+  - [Monedă străină și limbă](#monedă-străină-și-limbă)
+  - [Stoc (mărfuri dintr-o gestiune)](#stoc-mărfuri-dintr-o-gestiune)
+  - [Factură încasată la emitere](#factură-încasată-la-emitere)
+  - [Factură din proformă](#factură-din-proformă)
+  - [Stornare totală](#stornare-totală)
+  - [Stornare parțială](#stornare-parțială)
+  - [Număr manual](#număr-manual)
+  - [Proformă și aviz](#proformă-și-aviz)
+  - [Referință DTO](#referință-dto)
+- [Citirea unui document: `GET /docs/{type}`](#citirea-unui-document-get-docstype)
+- [Anulare și restaurare: `PUT /docs/{type}/cancel|restore`](#anulare-și-restaurare-put-docstypecancelrestore)
+- [Ștergere: `DELETE /docs/{type}`](#ștergere-delete-docstype)
+- [Încasare: `PUT /docs/invoice/collect`](#încasare-put-docsinvoicecollect)
+- [Listarea facturilor: `GET /docs/invoice/list`](#listarea-facturilor-get-docsinvoicelist)
+
 ## Crearea documentelor
 
 | Endpoint Oblio | Metodă | DTO |

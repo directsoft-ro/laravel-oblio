@@ -4,6 +4,16 @@
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Contents**
+
+- [Companies: `GET /nomenclature/companies`](#companies-get-nomenclaturecompanies)
+- [VAT rates: `GET /nomenclature/vat_rates`](#vat-rates-get-nomenclaturevat_rates)
+- [Clients: `GET /nomenclature/clients`](#clients-get-nomenclatureclients)
+- [Products: `GET /nomenclature/products`](#products-get-nomenclatureproducts)
+- [Series: `GET /nomenclature/series`](#series-get-nomenclatureseries)
+- [Languages: `GET /nomenclature/languages`](#languages-get-nomenclaturelanguages)
+- [Management (warehouses): `GET /nomenclature/management`](#management-warehouses-get-nomenclaturemanagement)
+
 Every nomenclature method returns an `Illuminate\Support\Collection` of readonly DTOs from `Oblio\Oblio\Data\Responses`. Oblio sends numbers and flags as strings (`"19"`, `"1"`). The DTOs convert them to `float`, `int` and `bool`.
 
 Each DTO also has:

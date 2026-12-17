@@ -4,6 +4,14 @@
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Cuprins**
+
+- [1. Expune un endpoint](#1-expune-un-endpoint)
+- [2. Înregistrare: `POST /webhooks`](#2-înregistrare-post-webhooks)
+- [Listare: `GET /webhooks`](#listare-get-webhooks)
+- [Ștergere: `DELETE /webhooks/{id}`](#ștergere-delete-webhooksid)
+- [Artisan](#artisan)
+
 Oblio apelează endpoint-ul tău când apare un eveniment (topic).
 
 | `WebhookTopic` | Valoare |

@@ -2,6 +2,12 @@
 
 # Laravel Oblio: developer guide
 
+**Contents**
+
+- [Quick start](#quick-start)
+- [Architecture](#architecture)
+- [Endpoint map](#endpoint-map)
+
 `directsoft/laravel-oblio` wraps the [Oblio.eu REST API](https://www.oblio.eu/api) for Laravel.
 
 | Guide | Covers |

@@ -4,6 +4,14 @@
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Contents**
+
+- [Exceptions](#exceptions)
+- [Testing your application](#testing-your-application)
+  - [`Oblio::fake()`](#obliofake)
+  - [`Http::fake()`](#httpfake)
+  - [`null` and `log` drivers](#null-and-log-drivers)
+
 ## Exceptions
 
 | Exception | When |

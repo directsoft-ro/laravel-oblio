@@ -4,6 +4,13 @@
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Cuprins**
+
+- [Variabile de mediu](#variabile-de-mediu)
+- [Drivere](#drivere)
+- [CIF implicit](#cif-implicit)
+- [Reîncercări și limite de rată](#reîncercări-și-limite-de-rată)
+
 ```bash
 composer require directsoft/laravel-oblio
 php artisan vendor:publish --tag="oblio-config"   # opțional, creează config/oblio.php

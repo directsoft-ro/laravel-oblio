@@ -4,6 +4,14 @@
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Cuprins**
+
+- [Excepții](#excepții)
+- [Testarea aplicației tale](#testarea-aplicației-tale)
+  - [`Oblio::fake()`](#obliofake)
+  - [`Http::fake()`](#httpfake)
+  - [Driverele `null` și `log`](#driverele-null-și-log)
+
 ## Excepții
 
 | Excepție | Când apare |

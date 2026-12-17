@@ -2,6 +2,12 @@
 
 # Laravel Oblio: ghid pentru dezvoltatori
 
+**Cuprins**
+
+- [Pornire rapidă](#pornire-rapidă)
+- [Arhitectură](#arhitectură)
+- [Harta endpoint-urilor](#harta-endpoint-urilor)
+
 `directsoft/laravel-oblio` integrează [API-ul REST Oblio.eu](https://www.oblio.eu/api) în Laravel.
 
 | Ghid | Conținut |

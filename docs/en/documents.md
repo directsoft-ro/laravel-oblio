@@ -4,6 +4,30 @@
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Contents**
+
+- [Creating documents](#creating-documents)
+  - [Simple invoice](#simple-invoice)
+  - [Reusing and changing a DTO: `with()`](#reusing-and-changing-a-dto-with)
+  - [Client autocompleted from ANAF](#client-autocompleted-from-anaf)
+  - [Individual (person) with CNP](#individual-person-with-cnp)
+  - [Client work point (BT-71…BT-80)](#client-work-point-bt-71bt-80)
+  - [Discounts](#discounts)
+  - [Foreign currency and language](#foreign-currency-and-language)
+  - [Stock (goods from a warehouse)](#stock-goods-from-a-warehouse)
+  - [Invoice paid on issue](#invoice-paid-on-issue)
+  - [Invoice from a proforma](#invoice-from-a-proforma)
+  - [Full credit note (storno)](#full-credit-note-storno)
+  - [Partial credit note](#partial-credit-note)
+  - [Manual number](#manual-number)
+  - [Proforma and notice](#proforma-and-notice)
+  - [DTO reference](#dto-reference)
+- [Reading a document: `GET /docs/{type}`](#reading-a-document-get-docstype)
+- [Cancel and restore: `PUT /docs/{type}/cancel|restore`](#cancel-and-restore-put-docstypecancelrestore)
+- [Delete: `DELETE /docs/{type}`](#delete-delete-docstype)
+- [Collecting payment: `PUT /docs/invoice/collect`](#collecting-payment-put-docsinvoicecollect)
+- [Listing invoices: `GET /docs/invoice/list`](#listing-invoices-get-docsinvoicelist)
+
 ## Creating documents
 
 | Oblio endpoint | Method | DTO |

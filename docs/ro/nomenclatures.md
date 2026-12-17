@@ -4,6 +4,16 @@
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
+**Cuprins**
+
+- [Firme: `GET /nomenclature/companies`](#firme-get-nomenclaturecompanies)
+- [Cote TVA: `GET /nomenclature/vat_rates`](#cote-tva-get-nomenclaturevat_rates)
+- [Clienți: `GET /nomenclature/clients`](#clienți-get-nomenclatureclients)
+- [Produse: `GET /nomenclature/products`](#produse-get-nomenclatureproducts)
+- [Serii: `GET /nomenclature/series`](#serii-get-nomenclatureseries)
+- [Limbi: `GET /nomenclature/languages`](#limbi-get-nomenclaturelanguages)
+- [Gestiuni: `GET /nomenclature/management`](#gestiuni-get-nomenclaturemanagement)
+
 Fiecare metodă de nomenclator returnează un `Illuminate\Support\Collection` de DTO-uri readonly din `Oblio\Oblio\Data\Responses`. Oblio trimite numerele și flag-urile ca stringuri (`"19"`, `"1"`). DTO-urile le convertesc în `float`, `int` și `bool`.
 
 Fiecare DTO are și:

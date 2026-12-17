@@ -59,7 +59,13 @@ it('reports token expiry', function () {
 it('lets every package exception be caught as OblioThrowable', function () {
     config(['oblio.cif' => null]);
 
-    expect(fn () => Oblio::withToken('t')->series())->toThrow(OblioThrowable::class);
+    // try/catch instead of toThrow(): older Pest versions do not accept interfaces there.
+    try {
+        Oblio::withToken('t')->series();
+    } catch (Throwable $e) {
+    }
+
+    expect($e ?? null)->toBeInstanceOf(OblioThrowable::class);
 });
 
 it('rejects an empty token', function (string $token) {

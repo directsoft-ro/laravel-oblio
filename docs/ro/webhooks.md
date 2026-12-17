@@ -2,6 +2,8 @@
 
 # Webhooks
 
+> Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
+
 Oblio apelează endpoint-ul tău când apare un eveniment (topic).
 
 | `WebhookTopic` | Valoare |

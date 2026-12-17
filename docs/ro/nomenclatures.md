@@ -2,6 +2,8 @@
 
 # Nomenclatoare
 
+> Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
+
 Fiecare metodă de nomenclator returnează un `Illuminate\Support\Collection` de DTO-uri readonly din `Oblio\Oblio\Data\Responses`. Oblio trimite numerele și flag-urile ca stringuri (`"19"`, `"1"`). DTO-urile le convertesc în `float`, `int` și `bool`.
 
 Fiecare DTO are și:

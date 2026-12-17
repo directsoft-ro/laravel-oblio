@@ -2,6 +2,8 @@
 
 # Nomenclatures
 
+> Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
+
 Every nomenclature method returns an `Illuminate\Support\Collection` of readonly DTOs from `Oblio\Oblio\Data\Responses`. Oblio sends numbers and flags as strings (`"19"`, `"1"`). The DTOs convert them to `float`, `int` and `bool`.
 
 Each DTO also has:

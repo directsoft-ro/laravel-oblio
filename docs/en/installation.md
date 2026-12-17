@@ -2,6 +2,8 @@
 
 # Installation and configuration
 
+> Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
+
 ```bash
 composer require directsoft/laravel-oblio
 php artisan vendor:publish --tag="oblio-config"   # optional, creates config/oblio.php

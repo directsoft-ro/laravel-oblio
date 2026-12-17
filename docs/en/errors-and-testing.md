@@ -2,6 +2,8 @@
 
 # Errors and testing
 
+> Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
+
 ## Exceptions
 
 | Exception | When |

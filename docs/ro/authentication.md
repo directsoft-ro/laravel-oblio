@@ -2,6 +2,8 @@
 
 # Autentificare
 
+> Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
+
 Oblio folosește OAuth 2 client credentials. Un token este valabil `expires_in` secunde (3600). Nu există refresh token: la expirare se cere unul nou.
 
 ## Tokenuri automate (recomandat)

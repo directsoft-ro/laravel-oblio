@@ -2,6 +2,8 @@
 
 # Instalare și configurare
 
+> Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
+
 ```bash
 composer require directsoft/laravel-oblio
 php artisan vendor:publish --tag="oblio-config"   # opțional, creează config/oblio.php

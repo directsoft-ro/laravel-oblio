@@ -2,6 +2,8 @@
 
 # Documente: facturi, proforme, avize
 
+> Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
+
 ## Crearea documentelor
 
 | Endpoint Oblio | Metodă | DTO |

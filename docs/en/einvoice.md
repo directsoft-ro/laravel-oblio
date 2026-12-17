@@ -2,6 +2,8 @@
 
 # e-Factura (SPV)
 
+> Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
+
 ## Send an invoice to SPV: `POST /docs/einvoice`
 
 ```php

@@ -2,6 +2,8 @@
 
 # Documents: invoices, proformas, notices
 
+> Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
+
 ## Creating documents
 
 | Oblio endpoint | Method | DTO |

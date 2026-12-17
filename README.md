@@ -61,6 +61,8 @@ $invoice->link; // PDF
 
 ## Documentation
 
+**Official Oblio API:** [oblio.eu/api](https://www.oblio.eu/api)
+
 **English:** [developer guide](docs/en/README.md)
 
 - [Installation and configuration](docs/en/installation.md)

@@ -2,6 +2,8 @@
 
 # Erori și testare
 
+> Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
+
 ## Excepții
 
 | Excepție | Când apare |

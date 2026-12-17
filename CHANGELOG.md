@@ -1,6 +1,8 @@
 # Release Notes
 
-## [Unreleased](https://github.com/directsoft/laravel-oblio/compare/v0.1.0...1.x)
+## [Unreleased](https://github.com/directsoft/laravel-oblio/compare/v0.2.0...1.x)
+
+## [v0.2.0](https://github.com/directsoft/laravel-oblio/compare/v0.1.0...v0.2.0) - 2026-12-17
 
 ### Added
 - Full Oblio API coverage: authorization, nomenclatures, invoices/proformas/notices (create, get, cancel, restore, delete), collect, invoice list, e-Factura (SPV) and webhooks.
@@ -19,6 +21,8 @@
 - `log` driver with redaction of personal data, and a `null` driver.
 - Developer documentation in English (`docs/en/`) and Romanian (`docs/ro/`), linked separately from `README.md`.
 - `OblioThrowable` interface implemented by every package exception.
+- Tax receipts (bon fiscal): `TaxReceipt` request with `Operation` / `OperationType` payment lines, `createTaxReceipt()`, `listTaxReceipts()` and `DocumentType::TaxReceipt` for get, cancel, restore and delete. `OblioDriverInterface` gains both methods.
+- Documentation for client autocomplete from ANAF.
 
 ### Changed
 

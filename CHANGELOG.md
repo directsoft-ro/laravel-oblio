@@ -1,12 +1,22 @@
 # Release Notes
 
-## [Unreleased](https://github.com/directsoft-ro/laravel-oblio/compare/v0.3.0...master)
+## [Unreleased](https://github.com/directsoft-ro/laravel-oblio/compare/v0.4.0...master)
+
+## [v0.4.0](https://github.com/directsoft-ro/laravel-oblio/compare/v0.3.0...v0.4.0) - 2026-12-17
+
+### Added
+- `oblio.log.redact` and `oblio.log.redact_groups` configure the payload keys the `log` driver redacts. The defaults are the keys redacted before.
+
+### Changed
+- `LogTransport` receives the redacted keys through its constructor; the `SENSITIVE_KEYS` and `SENSITIVE_GROUPS` constants are removed. Subclasses that read them must use the config instead.
 
 ### Fixed
 - `collectInvoice()`, `deleteDocument()`, `sendEinvoice()` and webhook deletion are no longer retried after a timeout or a 429 unless they carry an `idempotencyKey`, so a payment can no longer be recorded twice and a successful delete is no longer reported as failed.
 - `Oblio::fake()` answers with the most specific programmed response (an exact path, then the wildcard with the most literal characters) instead of the first match, so `respondWith('docs/invoice', ...)` is no longer hidden by an earlier `respondWith('docs/*', ...)`.
 - The token lock lasts as long as the slowest token request can take (`timeout` × `retry.times` plus the pauses, at least 10 seconds) instead of 10 seconds, and processes wait for it just as long instead of 5 seconds, so concurrent workers no longer request tokens in parallel when Oblio is slow.
 - A token response without `request_time` is taken as issued now, so it is cached instead of being requested again on every call; the cache keeps the filled-in value.
+
+### Documentation
 - The authentication docs warn that changing `oblio.client_id` / `oblio.client_secret` at runtime does not switch the account of the default driver; use `withCredentials()`.
 - The `oblio.driver` config comment: an unknown driver name throws an `InvalidArgumentException`; only an empty value falls back to `null`.
 

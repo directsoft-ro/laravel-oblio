@@ -38,7 +38,7 @@ Oblio nu are mediu sandbox: orice apel cu credențiale reale emite facturi reale
 | Driver | Comportament |
 |---|---|
 | `oblio` | Apelează API-ul real. |
-| `log` | Nu trimite nimic. Scrie fiecare apel în loggerul implicit și maschează datele personale (detalii client, e-mailuri, telefoane, IBAN-uri, chei API). Util pentru staging. |
+| `log` | Nu trimite nimic. Scrie fiecare apel în loggerul implicit și maschează datele personale (detalii client, e-mailuri, telefoane, IBAN-uri, chei API). Cheile mascate sunt listate în `oblio.log.redact` și `oblio.log.redact_groups`. Util pentru staging. |
 | `null` | Nu trimite nimic și returnează răspunsuri goale. |
 
 ```php

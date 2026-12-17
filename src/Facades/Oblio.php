@@ -52,15 +52,18 @@ class Oblio extends Facade
      */
     public static function fake(array $responses = []): OblioFake
     {
-        $fake = new OblioFake(app('config'), $responses);
+        $app = static::getFacadeApplication();
+        $config = $app->make('config');
 
-        $manager = app(OblioManager::class);
+        $fake = new OblioFake($config, $responses);
+
+        $manager = $app->make(OblioManager::class);
         foreach (['fake', 'oblio', 'log', 'null'] as $driver) {
             $manager->extend($driver, fn (): OblioFake => $fake);
         }
         $manager->forgetDrivers();
 
-        config(['oblio.driver' => 'fake']);
+        $config->set('oblio.driver', 'fake');
 
         return $fake;
     }

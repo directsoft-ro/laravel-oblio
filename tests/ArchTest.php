@@ -19,8 +19,13 @@ arch('request DTOs, data and enums do not depend on drivers, transports or HTTP'
     ->not->toUse(['Oblio\Oblio\Drivers', 'Oblio\Oblio\Transport', 'Illuminate\Http', 'Illuminate\Support\Facades\Http']);
 
 arch('only transports talk to the HTTP client')
-    ->expect('Illuminate\Support\Facades\Http')
+    ->expect(['Illuminate\Support\Facades\Http', 'Illuminate\Http\Client\Factory'])
     ->toOnlyBeUsedIn('Oblio\Oblio\Transport');
+
+arch('commands depend on the contract, not on the concrete Oblio class')
+    ->expect('Oblio\Oblio\Console')
+    ->toUse('Oblio\Oblio\OblioInterface')
+    ->not->toUse('Oblio\Oblio\Oblio');
 
 arch('drivers delegate to a transport instead of extending each other')
     ->expect(['Oblio\Oblio\Drivers', 'Oblio\Oblio\Testing\OblioFake'])

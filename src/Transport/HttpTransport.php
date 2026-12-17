@@ -6,14 +6,15 @@ namespace Oblio\Oblio\Transport;
 
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Exceptions\OblioBaseUriMissingException;
 use Oblio\Oblio\Exceptions\OblioException;
+use Oblio\Oblio\Exceptions\OblioTokenMissingException;
 use Override;
 use Throwable;
-use UnexpectedValueException;
 
 /**
  * Sends requests to the Oblio REST API with Laravel's HTTP client.
@@ -23,8 +24,10 @@ use UnexpectedValueException;
  */
 class HttpTransport implements Transport
 {
-    public function __construct(protected Repository $config)
-    {
+    public function __construct(
+        protected Factory $http,
+        protected Repository $config,
+    ) {
         //
     }
 
@@ -95,10 +98,10 @@ class HttpTransport implements Transport
         $userAgent = $this->config->get('oblio.http_user_agent');
 
         if (! is_string($baseUri) || $baseUri === '') {
-            throw new UnexpectedValueException('The Oblio base URI is missing. Set OBLIO_BASE_URI or oblio.base_uri.');
+            throw new OblioBaseUriMissingException('The Oblio base URI is missing. Set OBLIO_BASE_URI or oblio.base_uri.');
         }
 
-        $request = Http::baseUrl(rtrim($baseUri, '/').'/')
+        $request = $this->http->baseUrl(rtrim($baseUri, '/').'/')
             ->acceptJson()
             ->timeout(is_numeric($timeout) ? (int) $timeout : 30);
 
@@ -125,7 +128,7 @@ class HttpTransport implements Transport
     protected function withToken(?string $token, bool $retry = true): PendingRequest
     {
         if ($token === null || $token === '') {
-            throw new UnexpectedValueException(
+            throw new OblioTokenMissingException(
                 'Bearer token is missing. Set OBLIO_CLIENT_ID and OBLIO_CLIENT_SECRET, or use Oblio::withCredentials() or Oblio::withToken().',
             );
         }

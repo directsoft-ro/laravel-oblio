@@ -35,7 +35,7 @@ $oblio = Oblio::withCredentials($tenant->oblio_email, $tenant->oblio_secret);
 $oblio->createInvoice($invoice);
 ```
 
-Manual tokens still work and take precedence: `Oblio::withToken($token)` (string or `AccessToken` from `Oblio::authorize()`). `Oblio::forgetToken()` drops a cached token. Bind `Oblio\Oblio\Auth\TokenStore` to store tokens elsewhere (also implement `LocksTokens` for cross-process locking). Without credentials and token, API calls throw `UnexpectedValueException`.
+Manual tokens still work and take precedence: `Oblio::withToken($token)` (string or `AccessToken` from `Oblio::authorize()`). `Oblio::forgetToken()` drops a cached token. Bind `Oblio\Oblio\Auth\TokenStore` to store tokens elsewhere (also implement `LocksTokens` for cross-process locking). Without credentials and token, API calls throw `Oblio\Oblio\Exceptions\OblioTokenMissingException` (an `UnexpectedValueException`).
 
 ### 3. Call the API
 

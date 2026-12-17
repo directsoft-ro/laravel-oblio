@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Exceptions\OblioBaseUriMissingException;
 use Oblio\Oblio\Exceptions\OblioClientIdMissingException;
 use Oblio\Oblio\Exceptions\OblioClientSecretMissingException;
 use Oblio\Oblio\Exceptions\OblioException;
+use Oblio\Oblio\Exceptions\OblioInvalidClientIdException;
 use Oblio\Oblio\Exceptions\OblioThrowable;
+use Oblio\Oblio\Exceptions\OblioTokenMissingException;
 use Oblio\Oblio\Facades\Oblio;
 
 it('requests a token with form encoded credentials', function () {
@@ -81,3 +84,17 @@ it('does not treat an invalid client id as missing', function () {
         ->and(fn () => Oblio::authorize('not-an-email', 'secret'))
         ->not->toThrow(OblioClientIdMissingException::class);
 });
+
+it('throws dedicated exceptions for configuration errors', function () {
+    expect(fn () => Oblio::authorize('not-an-email', 'secret'))->toThrow(OblioInvalidClientIdException::class, 'valid email');
+
+    config(['oblio.client_id' => null, 'oblio.client_secret' => null]);
+    expect(fn () => Oblio::companies())->toThrow(OblioTokenMissingException::class, 'Bearer token is missing');
+
+    config(['oblio.base_uri' => '']);
+    expect(fn () => Oblio::withToken('t')->companies())->toThrow(OblioBaseUriMissingException::class, 'base URI');
+});
+
+it('keeps the configuration exceptions catchable as UnexpectedValueException and OblioThrowable', function (string $exception) {
+    expect(new $exception)->toBeInstanceOf(UnexpectedValueException::class)->toBeInstanceOf(OblioThrowable::class);
+})->with([OblioTokenMissingException::class, OblioBaseUriMissingException::class, OblioInvalidClientIdException::class]);

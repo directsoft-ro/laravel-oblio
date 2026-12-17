@@ -60,7 +60,7 @@ class OblioManager extends Manager
      */
     public function createOblioDriver(): OblioDriverInterface
     {
-        $driver = new OblioDriver(new HttpTransport($this->config), $this->config);
+        $driver = new OblioDriver($this->container->make(HttpTransport::class), $this->config);
 
         $clientId = $this->config->get('oblio.client_id');
         $clientSecret = $this->config->get('oblio.client_secret');

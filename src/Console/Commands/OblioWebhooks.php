@@ -6,7 +6,7 @@ namespace Oblio\Oblio\Console\Commands;
 
 use Illuminate\Console\Command;
 use Oblio\Oblio\Data\Responses\WebhookData;
-use Oblio\Oblio\Oblio;
+use Oblio\Oblio\OblioInterface;
 
 class OblioWebhooks extends Command
 {
@@ -14,7 +14,7 @@ class OblioWebhooks extends Command
 
     protected $description = 'List the Oblio webhooks registered for the account';
 
-    public function handle(Oblio $oblio): int
+    public function handle(OblioInterface $oblio): int
     {
         $webhooks = $oblio->webhooks();
 

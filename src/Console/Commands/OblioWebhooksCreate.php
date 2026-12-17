@@ -6,7 +6,7 @@ namespace Oblio\Oblio\Console\Commands;
 
 use Illuminate\Console\Command;
 use Oblio\Oblio\Enums\WebhookTopic;
-use Oblio\Oblio\Oblio;
+use Oblio\Oblio\OblioInterface;
 
 class OblioWebhooksCreate extends Command
 {
@@ -18,7 +18,7 @@ class OblioWebhooksCreate extends Command
 
     protected $description = 'Register an Oblio webhook';
 
-    public function handle(Oblio $oblio): int
+    public function handle(OblioInterface $oblio): int
     {
         $topic = WebhookTopic::tryFrom($this->stringArgument('topic'));
 

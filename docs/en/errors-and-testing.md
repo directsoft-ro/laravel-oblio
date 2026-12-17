@@ -16,7 +16,9 @@
 
 | Exception | When |
 |---|---|
-| `UnexpectedValueException` | Missing token, missing base URI, invalid credentials format. These are programming errors. |
+| `Oblio\Oblio\Exceptions\OblioTokenMissingException` | An API call has no token: no explicit token and no configured credentials. A programming error. Extends `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioBaseUriMissingException` | `oblio.base_uri` is empty. A configuration error. Extends `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioInvalidClientIdException` | The client id is not a valid e-mail address. Extends `UnexpectedValueException`. |
 | `Oblio\Oblio\Exceptions\OblioCifMissingException` | No CIF was passed and `OBLIO_CIF` is not set. Thrown before any request. A configuration error, not an API error. Extends `UnexpectedValueException`, so existing catches keep working. |
 | `Oblio\Oblio\Exceptions\OblioClientIdMissingException` | No client id was passed and `OBLIO_CLIENT_ID` is not set, when a token is requested. Extends `UnexpectedValueException`. |
 | `Oblio\Oblio\Exceptions\OblioClientSecretMissingException` | No client secret was passed and `OBLIO_CLIENT_SECRET` is not set, when a token is requested. Extends `UnexpectedValueException`. |

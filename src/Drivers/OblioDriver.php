@@ -34,9 +34,9 @@ use Oblio\Oblio\Exceptions\OblioClientIdMissingException;
 use Oblio\Oblio\Exceptions\OblioClientSecretMissingException;
 use Oblio\Oblio\Exceptions\OblioEmptyTokenException;
 use Oblio\Oblio\Exceptions\OblioException;
+use Oblio\Oblio\Exceptions\OblioInvalidClientIdException;
 use Oblio\Oblio\Transport\Transport;
 use Override;
-use UnexpectedValueException;
 
 /**
  * The Oblio API client: one method per endpoint. How requests travel is
@@ -101,7 +101,7 @@ class OblioDriver implements OblioDriverInterface
         }
 
         if (filter_var($credentials['client_id'], FILTER_VALIDATE_EMAIL) === false) {
-            throw new UnexpectedValueException('The client id must be a valid email address.');
+            throw new OblioInvalidClientIdException('The client id must be a valid email address.');
         }
 
         if (! is_string($credentials['client_secret']) || $credentials['client_secret'] === '') {
@@ -122,63 +122,37 @@ class OblioDriver implements OblioDriverInterface
     #[Override]
     public function vatRates(?string $cif = null): Collection
     {
-        return VatRateData::collect(
-            $this->send('GET', 'nomenclature/vat_rates', [
-                'cif' => $this->cif($cif),
-            ]),
-        );
+        return VatRateData::collect($this->nomenclature('vat_rates', $cif));
     }
 
     #[Override]
     public function clients(array $filters = [], ?string $cif = null): Collection
     {
-        return ClientData::collect(
-            $this->send('GET', 'nomenclature/clients', [
-                'cif' => $this->cif($cif),
-                ...$filters,
-            ]),
-        );
+        return ClientData::collect($this->nomenclature('clients', $cif, $filters));
     }
 
     #[Override]
     public function products(array $filters = [], ?string $cif = null): Collection
     {
-        return ProductData::collect(
-            $this->send('GET', 'nomenclature/products', [
-                'cif' => $this->cif($cif),
-                ...$filters,
-            ]),
-        );
+        return ProductData::collect($this->nomenclature('products', $cif, $filters));
     }
 
     #[Override]
     public function series(?string $cif = null): Collection
     {
-        return SeriesData::collect(
-            $this->send('GET', 'nomenclature/series', [
-                'cif' => $this->cif($cif),
-            ]),
-        );
+        return SeriesData::collect($this->nomenclature('series', $cif));
     }
 
     #[Override]
     public function languages(?string $cif = null): Collection
     {
-        return LanguageData::collect(
-            $this->send('GET', 'nomenclature/languages', [
-                'cif' => $this->cif($cif),
-            ]),
-        );
+        return LanguageData::collect($this->nomenclature('languages', $cif));
     }
 
     #[Override]
     public function management(?string $cif = null): Collection
     {
-        return ManagementData::collect(
-            $this->send('GET', 'nomenclature/management', [
-                'cif' => $this->cif($cif),
-            ]),
-        );
+        return ManagementData::collect($this->nomenclature('management', $cif));
     }
 
     #[Override]
@@ -351,6 +325,20 @@ class OblioDriver implements OblioDriverInterface
 
             return $request($this->tokenProvider->refresh($token));
         }
+    }
+
+    /**
+     * GET a company nomenclature (VAT rates, clients, products, series, ...).
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<array-key, mixed>
+     */
+    protected function nomenclature(string $name, ?string $cif, array $filters = []): array
+    {
+        return $this->send('GET', 'nomenclature/'.$name, [
+            'cif' => $this->cif($cif),
+            ...$filters,
+        ]);
     }
 
     /**

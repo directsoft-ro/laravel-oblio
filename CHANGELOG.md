@@ -4,6 +4,12 @@
 
 ### Added
 - `Oblio\Oblio\OblioInterface` contract, the injectable equivalent of the `Oblio` facade. It is bound to the same singleton, and `Oblio::fake()` applies to injected instances. `Oblio\Oblio\Oblio` implements every API method explicitly instead of only through `__call`. The API methods are declared once in `OblioApiInterface`, which `OblioInterface` and `OblioDriverInterface` extend.
+- `OblioTokenMissingException`, `OblioBaseUriMissingException` and `OblioInvalidClientIdException`. They replace the plain `UnexpectedValueException` thrown for a missing token, an empty base URI and a client id that is not an e-mail, so every package exception now implements `OblioThrowable`. They extend `UnexpectedValueException`, so existing catches keep working.
+
+### Changed
+- The `oblio:webhooks*` commands depend on `OblioInterface` instead of the concrete `Oblio` class.
+- `HttpTransport` receives Laravel's HTTP client `Factory` through its constructor instead of calling the `Http` facade, and the manager resolves it from the container. Code that builds `HttpTransport` by hand must pass the factory.
+- `Facades\Oblio::fake()` resolves its dependencies from the facade application instead of the global `app()` / `config()` helpers.
 
 ## [v0.2.0](https://github.com/directsoft/laravel-oblio/compare/v0.1.0...v0.2.0) - 2026-12-17
 

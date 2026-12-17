@@ -16,7 +16,9 @@
 
 | Excepție | Când apare |
 |---|---|
-| `UnexpectedValueException` | Token lipsă, URI de bază lipsă, format invalid al credențialelor. Sunt erori de programare. |
+| `Oblio\Oblio\Exceptions\OblioTokenMissingException` | Un apel API nu are token: nici token explicit, nici credențiale configurate. Eroare de programare. Extinde `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioBaseUriMissingException` | `oblio.base_uri` este gol. Eroare de configurare. Extinde `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioInvalidClientIdException` | Client id-ul nu este o adresă de e-mail validă. Extinde `UnexpectedValueException`. |
 | `Oblio\Oblio\Exceptions\OblioCifMissingException` | Nu s-a transmis CIF și `OBLIO_CIF` nu este setat. Se aruncă înainte de orice cerere. Este o eroare de configurare, nu de API. Extinde `UnexpectedValueException`, deci blocurile `catch` existente funcționează în continuare. |
 | `Oblio\Oblio\Exceptions\OblioClientIdMissingException` | Nu s-a transmis client id și `OBLIO_CLIENT_ID` nu este setat, la cererea unui token. Extinde `UnexpectedValueException`. |
 | `Oblio\Oblio\Exceptions\OblioClientSecretMissingException` | Nu s-a transmis client secret și `OBLIO_CLIENT_SECRET` nu este setat, la cererea unui token. Extinde `UnexpectedValueException`. |

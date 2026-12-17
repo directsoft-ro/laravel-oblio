@@ -75,6 +75,27 @@ it('lists webhooks from the console', function () use ($webhook) {
         ->assertSuccessful();
 });
 
+it('filters webhooks from the console by topic and cif', function () use ($webhook) {
+    $this->fakeOblioWithToken(['www.oblio.eu/api/webhooks*' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => [$webhook]])]);
+
+    $this->artisan('oblio:webhooks', ['--topic' => 'Invoice/Update', '--cif' => 'RO999'])
+        ->expectsTable(['ID', 'CIF', 'Topic', 'Endpoint'], [[7, 'RO123', 'Invoice/Update', 'https://app.test/hook']])
+        ->assertSuccessful();
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && $request->url() === 'https://www.oblio.eu/api/webhooks?topic=Invoice%2FUpdate&cif=RO999');
+});
+
+it('rejects an unknown topic filter from the console without calling Oblio', function () {
+    Http::fake();
+
+    $this->artisan('oblio:webhooks', ['--topic' => 'Nope'])
+        ->expectsOutputToContain('Unknown topic')
+        ->assertFailed();
+
+    Http::assertNothingSent();
+});
+
 it('creates a webhook from the console', function () use ($webhook) {
     $this->fakeOblioWithToken(['www.oblio.eu/api/webhooks' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => $webhook])]);
 

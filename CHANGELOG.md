@@ -6,6 +6,7 @@
 - `updateInvoice()`, `updateProforma()` and `updateNotice()` edit an existing document (`PUT /docs/{type}`, sent as JSON), found by the `seriesName` and `number` in the payload.
 - `listProformas()` and `listNotices()`, with the same `InvoiceListFilter` as `listInvoices()`.
 - `webhook($id)` reads one webhook (`GET /webhooks/{id}`), and `webhooks()` takes optional `topic` and `cif` filters.
+- `oblio:webhooks --topic= --cif=` filters the listed webhooks; an unknown topic fails without calling Oblio.
 - `Oblio\Oblio\OblioInterface` contract, the injectable equivalent of the `Oblio` facade. It is bound to the same singleton, and `Oblio::fake()` applies to injected instances. `Oblio\Oblio\Oblio` implements every API method explicitly instead of only through `__call`. The API methods are declared once in `OblioApiInterface`, which `OblioInterface` and `OblioDriverInterface` extend.
 - `OblioTokenMissingException`, `OblioBaseUriMissingException` and `OblioInvalidClientIdException`. They replace the plain `UnexpectedValueException` thrown for a missing token, an empty base URI and a client id that is not an e-mail, so every package exception now implements `OblioThrowable`. They extend `UnexpectedValueException`, so existing catches keep working.
 

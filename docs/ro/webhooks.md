@@ -164,6 +164,7 @@ Aceste comenzi se autorizează cu `OBLIO_CLIENT_ID` / `OBLIO_CLIENT_SECRET`:
 
 ```bash
 php artisan oblio:webhooks
+php artisan oblio:webhooks --topic=Invoice/Update --cif=RO12345678
 php artisan oblio:webhooks:create Invoice/Update https://example.com/api/oblio/webhook --api-key=secret --cif=RO12345678
 php artisan oblio:webhooks:delete 7
 ```

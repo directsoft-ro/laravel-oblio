@@ -76,7 +76,7 @@ $fake->assertDocumentCreated(DocumentType::Invoice, fn (array $payload) => $payl
 
 Alternatives: `Http::fake()` on `www.oblio.eu/api/*`, or `OBLIO_DRIVER=null`.
 
-Artisan: `oblio:webhooks`, `oblio:webhooks:create {topic} {endpoint} --api-key= --cif=`, `oblio:webhooks:delete {id}`.
+Artisan: `oblio:webhooks --topic= --cif=`, `oblio:webhooks:create {topic} {endpoint} --api-key= --cif=`, `oblio:webhooks:delete {id}`.
 
 ## Anti-patterns
 

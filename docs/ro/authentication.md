@@ -98,6 +98,8 @@ Dacă aplicația folosește un singur cont, rămâi la [tokenurile automate](#to
 
 În workerii de coadă, pachetul uită driverele deja create înainte de fiecare job (la evenimentul `Looping` al workerului), astfel încât fiecare job pornește cu un driver nou, construit din configurația curentă, și nimic nu trece de la un job la altul.
 
+Nu schimba contul modificând `oblio.client_id` / `oblio.client_secret` cu `config()->set()`. Driverul implicit le citește o singură dată, când este creat, așa că în aceeași cerere HTTP (sau în același worker Octane) apelurile următoare folosesc tot primul cont. CIF-ul se citește la fiecare apel, deci modificările lui `oblio.cif` se aplică. Pentru alt cont, folosește `withCredentials()`.
+
 ## Stocare personalizată a tokenului
 
 Leagă propria implementare `Oblio\Oblio\Auth\TokenStore` ca să păstrezi tokenurile în altă parte decât în cache:

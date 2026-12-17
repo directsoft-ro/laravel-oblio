@@ -4,6 +4,7 @@
 
 ### Fixed
 - `collectInvoice()`, `deleteDocument()`, `sendEinvoice()` and webhook deletion are no longer retried after a timeout or a 429 unless they carry an `idempotencyKey`, so a payment can no longer be recorded twice and a successful delete is no longer reported as failed.
+- The authentication docs warn that changing `oblio.client_id` / `oblio.client_secret` at runtime does not switch the account of the default driver; use `withCredentials()`.
 - The `oblio.driver` config comment: an unknown driver name throws an `InvalidArgumentException`; only an empty value falls back to `null`.
 
 ## [v0.3.0](https://github.com/directsoft-ro/laravel-oblio/compare/v0.2.0...v0.3.0) - 2026-12-17

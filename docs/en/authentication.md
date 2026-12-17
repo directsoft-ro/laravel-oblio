@@ -98,6 +98,8 @@ If the application uses a single account, stick with [automatic tokens](#automat
 
 In queue workers, the package forgets the drivers it has resolved before every job (on the worker's `Looping` event), so each job starts from a fresh driver built from the current configuration and nothing leaks from one job to the next.
 
+Do not switch accounts by changing `oblio.client_id` / `oblio.client_secret` with `config()->set()`. The default driver reads them only once, when it is first resolved, so in the same HTTP request (or Octane worker) later calls keep using the first account. The CIF is read on every call, so `oblio.cif` changes do apply. For another account, use `withCredentials()`.
+
 ## Custom token storage
 
 Bind your own `Oblio\Oblio\Auth\TokenStore` to keep tokens somewhere other than the cache:

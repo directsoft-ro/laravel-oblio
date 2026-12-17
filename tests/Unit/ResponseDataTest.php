@@ -71,7 +71,11 @@ it('exposes e-invoice status helpers', function (int $code, EinvoiceStatus $stat
 ]);
 
 it('serializes recursively without raw', function () {
-    $document = DocumentData::fromArray(['seriesName' => 'FCT', 'number' => '1', 'collects' => [['type' => 'Card', 'value' => 10]]]);
+    $document = DocumentData::fromArray([
+        'seriesName' => 'FCT',
+        'number' => '1',
+        'collects' => [['type' => 'Card', 'value' => 10]],
+    ]);
 
     expect($document->toArray())->toBe([
         'seriesName' => 'FCT',

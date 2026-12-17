@@ -14,7 +14,17 @@ use Psr\Log\LoggerInterface;
 class LogTransport extends NullTransport
 {
     /** Keys redacted wherever they appear. */
-    protected const array SENSITIVE_KEYS = ['email', 'phone', 'iban', 'contact', 'address', 'api_key', 'client_secret', 'issuerId', 'deputyIdentityCard'];
+    protected const array SENSITIVE_KEYS = [
+        'email',
+        'phone',
+        'iban',
+        'contact',
+        'address',
+        'api_key',
+        'client_secret',
+        'issuerId',
+        'deputyIdentityCard',
+    ];
 
     /** Keys whose whole value is redacted. */
     protected const array SENSITIVE_GROUPS = ['client'];

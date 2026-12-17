@@ -23,7 +23,9 @@ class OblioWebhooksCreate extends Command
         $topic = WebhookTopic::tryFrom($this->stringArgument('topic'));
 
         if ($topic === null) {
-            $this->components->error('Unknown topic. Valid topics: '.implode(', ', array_column(WebhookTopic::cases(), 'value')));
+            $topics = implode(', ', array_column(WebhookTopic::cases(), 'value'));
+
+            $this->components->error('Unknown topic. Valid topics: '.$topics);
 
             return self::FAILURE;
         }

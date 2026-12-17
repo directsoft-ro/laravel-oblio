@@ -14,7 +14,11 @@ beforeEach(function () {
 });
 
 it('sends an invoice to spv', function () {
-    Http::fake(['*' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => ['text' => 'Trimisa', 'sent' => true, 'code' => 1]])]);
+    Http::fake(['*' => Http::response([
+        'status' => 200,
+        'statusMessage' => 'Success',
+        'data' => ['text' => 'Trimisa', 'sent' => true, 'code' => 1],
+    ])]);
 
     $status = Oblio::sendEinvoice('FCT', 8);
 

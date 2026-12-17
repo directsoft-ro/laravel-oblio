@@ -32,7 +32,9 @@ class OblioException extends RuntimeException implements OblioThrowable
 
         return new self(
             status: $status,
-            statusMessage: is_string($message) && $message !== '' ? $message : 'Oblio API request failed with status '.$status.'.',
+            statusMessage: is_string($message) && $message !== ''
+                ? $message
+                : 'Oblio API request failed with status '.$status.'.',
             response: $response,
         );
     }

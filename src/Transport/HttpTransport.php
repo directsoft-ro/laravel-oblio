@@ -108,7 +108,9 @@ class HttpTransport implements Transport
         $userAgent = $this->config->get('oblio.http_user_agent');
 
         if (! is_string($baseUri) || $baseUri === '') {
-            throw new OblioBaseUriMissingException('The Oblio base URI is missing. Set OBLIO_BASE_URI or oblio.base_uri.');
+            throw new OblioBaseUriMissingException(
+                'The Oblio base URI is missing. Set OBLIO_BASE_URI or oblio.base_uri.',
+            );
         }
 
         $request = $this->http->baseUrl(rtrim($baseUri, '/').'/')
@@ -139,7 +141,8 @@ class HttpTransport implements Transport
     {
         if ($token === null || $token === '') {
             throw new OblioTokenMissingException(
-                'Bearer token is missing. Set OBLIO_CLIENT_ID and OBLIO_CLIENT_SECRET, or use Oblio::withCredentials() or Oblio::withToken().',
+                'Bearer token is missing. Set OBLIO_CLIENT_ID and OBLIO_CLIENT_SECRET, '
+                .'or use Oblio::withCredentials() or Oblio::withToken().',
             );
         }
 

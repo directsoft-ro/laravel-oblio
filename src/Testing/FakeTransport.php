@@ -17,7 +17,9 @@ class FakeTransport extends NullTransport
     protected array $recorded = [];
 
     /**
-     * @param  array<string, array<array-key, mixed>|string>  $responses  path pattern => data (or raw body for downloads)
+     * Responses keyed by path pattern: data, or the raw body for downloads.
+     *
+     * @param  array<string, array<array-key, mixed>|string>  $responses
      */
     public function __construct(protected array $responses = [])
     {
@@ -50,7 +52,11 @@ class FakeTransport extends NullTransport
     #[Override]
     public function authorize(array $credentials): array
     {
-        $this->recorded[] = ['method' => 'POST', 'path' => 'authorize/token', 'payload' => ['client_id' => $credentials['client_id']]];
+        $this->recorded[] = [
+            'method' => 'POST',
+            'path' => 'authorize/token',
+            'payload' => ['client_id' => $credentials['client_id']],
+        ];
 
         $data = $this->responseFor('authorize/token');
 

@@ -20,7 +20,10 @@ beforeEach(function () {
     config(['oblio.cif' => 'RO123']);
     $this->withCachedToken();
     Http::fake(['*' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => [
-        'documentType' => 'Factura', 'seriesName' => 'FCT', 'number' => '0008', 'link' => 'https://www.oblio.eu/utils/show_file/x',
+        'documentType' => 'Factura',
+        'seriesName' => 'FCT',
+        'number' => '0008',
+        'link' => 'https://www.oblio.eu/utils/show_file/x',
         'collects' => [['type' => 'Ordin de plata', 'value' => 100]],
     ]])]);
 });
@@ -86,7 +89,9 @@ it('deletes a document', function () {
 });
 
 it('collects an invoice', function () {
-    $document = Oblio::collectInvoice('FCT', 8, new Collect(type: CollectType::PaymentOrder, documentNumber: 'OP 7001'));
+    $collect = new Collect(type: CollectType::PaymentOrder, documentNumber: 'OP 7001');
+
+    $document = Oblio::collectInvoice('FCT', 8, $collect);
 
     expect($document->collects)->toHaveCount(1);
 
@@ -98,7 +103,10 @@ it('collects an invoice', function () {
 it('lists invoices', function () {
     Oblio::listInvoices(new InvoiceListFilter(issuedAfter: '2026-01-01'));
 
-    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://www.oblio.eu/api/docs/invoice/list?')
+    Http::assertSent(fn (Request $request): bool => str_starts_with(
+        $request->url(),
+        'https://www.oblio.eu/api/docs/invoice/list?',
+    )
         && $request['issuedAfter'] === '2026-01-01');
 });
 
@@ -120,13 +128,21 @@ it('creates a tax receipt with its payment operations', function () {
 it('lists tax receipts', function () {
     Oblio::listTaxReceipts(new InvoiceListFilter(issuedAfter: '2026-01-01'));
 
-    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://www.oblio.eu/api/docs/tax_receipt/list?')
+    Http::assertSent(fn (Request $request): bool => str_starts_with(
+        $request->url(),
+        'https://www.oblio.eu/api/docs/tax_receipt/list?',
+    )
         && $request['cif'] === 'RO123'
         && $request['issuedAfter'] === '2026-01-01');
 });
 
 it('updates a document as json, keeping seriesName and number', function (string $method, string $path) {
-    $document = Oblio::{$method}(['seriesName' => 'FCT', 'number' => '0008', 'client' => ['name' => 'Client SRL'], 'products' => [['name' => 'Servicii', 'price' => 120]]]);
+    $document = Oblio::{$method}([
+        'seriesName' => 'FCT',
+        'number' => '0008',
+        'client' => ['name' => 'Client SRL'],
+        'products' => [['name' => 'Servicii', 'price' => 120]],
+    ]);
 
     expect($document->number)->toBe('0008');
 

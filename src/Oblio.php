@@ -52,8 +52,11 @@ class Oblio implements OblioInterface
      * cached (per client id) and refreshed automatically.
      */
     #[Override]
-    public function withCredentials(string $clientId, string $clientSecret, ?string $driver = null): OblioDriverInterface
-    {
+    public function withCredentials(
+        string $clientId,
+        string $clientSecret,
+        ?string $driver = null,
+    ): OblioDriverInterface {
         $instance = $this->manager->fresh($driver);
 
         return $instance->withTokenProvider($this->manager->tokenProvider($instance, $clientId, $clientSecret));
@@ -176,32 +179,54 @@ class Oblio implements OblioInterface
     }
 
     #[Override]
-    public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
-    {
+    public function getDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->driver()->getDocument($type, $seriesName, $number, $cif);
     }
 
     #[Override]
-    public function cancelDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
-    {
+    public function cancelDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->driver()->cancelDocument($type, $seriesName, $number, $cif);
     }
 
     #[Override]
-    public function restoreDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
-    {
+    public function restoreDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->driver()->restoreDocument($type, $seriesName, $number, $cif);
     }
 
     #[Override]
-    public function deleteDocument(DocumentType $type, string $seriesName, int|string $number, bool $deleteCollect = false, ?string $idempotencyKey = null, ?string $cif = null): DocumentData
-    {
+    public function deleteDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        bool $deleteCollect = false,
+        ?string $idempotencyKey = null,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->driver()->deleteDocument($type, $seriesName, $number, $deleteCollect, $idempotencyKey, $cif);
     }
 
     #[Override]
-    public function collectInvoice(string $seriesName, int|string $number, Collect|array $collect, ?string $cif = null): DocumentData
-    {
+    public function collectInvoice(
+        string $seriesName,
+        int|string $number,
+        Collect|array $collect,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->driver()->collectInvoice($seriesName, $number, $collect, $cif);
     }
 
@@ -254,8 +279,12 @@ class Oblio implements OblioInterface
     }
 
     #[Override]
-    public function createWebhook(WebhookTopic|string $topic, string $endpoint, ?string $apiKey = null, ?string $cif = null): WebhookData
-    {
+    public function createWebhook(
+        WebhookTopic|string $topic,
+        string $endpoint,
+        ?string $apiKey = null,
+        ?string $cif = null,
+    ): WebhookData {
         return $this->driver()->createWebhook($topic, $endpoint, $apiKey, $cif);
     }
 

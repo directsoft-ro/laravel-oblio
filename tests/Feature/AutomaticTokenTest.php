@@ -17,7 +17,13 @@ use Oblio\Oblio\OblioManager;
 
 function tokenResponse(string $token = 'auto'): array
 {
-    return ['access_token' => $token, 'expires_in' => 3600, 'token_type' => 'Bearer', 'scope' => '', 'request_time' => time()];
+    return [
+        'access_token' => $token,
+        'expires_in' => 3600,
+        'token_type' => 'Bearer',
+        'scope' => '',
+        'request_time' => time(),
+    ];
 }
 
 function emptyEnvelope(): array
@@ -64,7 +70,9 @@ it('renews an expired token', function () {
 
 it('refreshes the token and retries once after a 401', function () {
     Http::fake([
-        'www.oblio.eu/api/authorize/token' => Http::sequence()->push(tokenResponse('stale'))->push(tokenResponse('fresh')),
+        'www.oblio.eu/api/authorize/token' => Http::sequence()
+            ->push(tokenResponse('stale'))
+            ->push(tokenResponse('fresh')),
         'www.oblio.eu/api/nomenclature/series*' => Http::sequence()
             ->push(['status' => 401, 'statusMessage' => 'Unauthorized'], 401)
             ->push(['status' => 200, 'statusMessage' => 'Success', 'data' => [['name' => 'FCT']]]),
@@ -98,8 +106,12 @@ it('keeps a separate token per account with withCredentials', function () {
     Oblio::withCredentials('other@example.com', 'secret2')->series();
 
     expect(tokenRequests())->toBe(2);
-    Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer token-me@example.com'));
-    Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer token-other@example.com'));
+    Http::assertSent(
+        fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer token-me@example.com'),
+    );
+    Http::assertSent(
+        fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer token-other@example.com'),
+    );
 });
 
 it('does not store the client id in plain text', function () {
@@ -299,7 +311,13 @@ it('holds the cache lock as long as a token request can take', function () {
     };
 
     Cache::extend('spy', fn () => Cache::repository($store));
-    config(['cache.stores.spy' => ['driver' => 'spy'], 'oblio.token.cache_store' => 'spy', 'oblio.timeout' => 20, 'oblio.retry.times' => 2, 'oblio.retry.sleep_ms' => 500]);
+    config([
+        'cache.stores.spy' => ['driver' => 'spy'],
+        'oblio.token.cache_store' => 'spy',
+        'oblio.timeout' => 20,
+        'oblio.retry.times' => 2,
+        'oblio.retry.sleep_ms' => 500,
+    ]);
 
     app(TokenStore::class)->withLock('key', fn (): bool => true);
 

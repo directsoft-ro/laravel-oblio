@@ -111,18 +111,45 @@ interface OblioApiInterface
      */
     public function updateNotice(Notice|array $payload): DocumentData;
 
-    public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
+    public function getDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData;
 
-    public function cancelDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
+    public function cancelDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData;
 
-    public function restoreDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
+    public function restoreDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData;
 
-    public function deleteDocument(DocumentType $type, string $seriesName, int|string $number, bool $deleteCollect = false, ?string $idempotencyKey = null, ?string $cif = null): DocumentData;
+    public function deleteDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        bool $deleteCollect = false,
+        ?string $idempotencyKey = null,
+        ?string $cif = null,
+    ): DocumentData;
 
     /**
      * @param  Collect|array<string, mixed>  $collect
      */
-    public function collectInvoice(string $seriesName, int|string $number, Collect|array $collect, ?string $cif = null): DocumentData;
+    public function collectInvoice(
+        string $seriesName,
+        int|string $number,
+        Collect|array $collect,
+        ?string $cif = null,
+    ): DocumentData;
 
     /**
      * @param  InvoiceListFilter|array<string, mixed>  $filters
@@ -165,7 +192,12 @@ interface OblioApiInterface
 
     public function webhook(int|string $id): WebhookData;
 
-    public function createWebhook(WebhookTopic|string $topic, string $endpoint, ?string $apiKey = null, ?string $cif = null): WebhookData;
+    public function createWebhook(
+        WebhookTopic|string $topic,
+        string $endpoint,
+        ?string $apiKey = null,
+        ?string $cif = null,
+    ): WebhookData;
 
     public function deleteWebhook(int|string $id): WebhookData;
 }

@@ -14,7 +14,13 @@ class NullTransport implements Transport
     #[Override]
     public function authorize(array $credentials): array
     {
-        return ['access_token' => 'null-token', 'expires_in' => 3600, 'token_type' => 'Bearer', 'scope' => '', 'request_time' => time()];
+        return [
+            'access_token' => 'null-token',
+            'expires_in' => 3600,
+            'token_type' => 'Bearer',
+            'scope' => '',
+            'request_time' => time(),
+        ];
     }
 
     #[Override]

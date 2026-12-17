@@ -25,7 +25,11 @@ interface OblioInterface extends OblioApiInterface
      * A new driver instance for another Oblio account. Its tokens are requested,
      * cached (per client id) and refreshed automatically.
      */
-    public function withCredentials(string $clientId, string $clientSecret, ?string $driver = null): OblioDriverInterface;
+    public function withCredentials(
+        string $clientId,
+        string $clientSecret,
+        ?string $driver = null,
+    ): OblioDriverInterface;
 
     /**
      * A copy of the default driver that requests, caches and refreshes its tokens with the given provider.

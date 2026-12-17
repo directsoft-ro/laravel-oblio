@@ -16,7 +16,12 @@ arch('the package source declares strict types')
 
 arch('request DTOs, data and enums do not depend on drivers, transports or HTTP')
     ->expect(['Oblio\Oblio\Data', 'Oblio\Oblio\Enums'])
-    ->not->toUse(['Oblio\Oblio\Drivers', 'Oblio\Oblio\Transport', 'Illuminate\Http', 'Illuminate\Support\Facades\Http']);
+    ->not->toUse([
+        'Oblio\Oblio\Drivers',
+        'Oblio\Oblio\Transport',
+        'Illuminate\Http',
+        'Illuminate\Support\Facades\Http',
+    ]);
 
 arch('only transports talk to the HTTP client')
     ->expect(['Illuminate\Support\Facades\Http', 'Illuminate\Http\Client\Factory'])

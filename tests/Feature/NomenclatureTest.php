@@ -30,8 +30,10 @@ it('lists companies', function () {
         ->and($companies->first())->toBeInstanceOf(CompanyData::class)
         ->and($companies->first()?->company)->toBe('Firma SRL');
 
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://www.oblio.eu/api/nomenclature/companies'
-        && $request->hasHeader('Authorization', 'Bearer token'));
+    Http::assertSent(
+        fn (Request $request): bool => $request->url() === 'https://www.oblio.eu/api/nomenclature/companies'
+            && $request->hasHeader('Authorization', 'Bearer token'),
+    );
 });
 
 it('calls each nomenclature endpoint with the default cif', function (string $method, string $path, string $class) {

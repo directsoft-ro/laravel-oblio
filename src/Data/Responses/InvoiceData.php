@@ -56,7 +56,9 @@ final readonly class InvoiceData extends ResponseData
             link: Value::nullableString($data, 'link'),
             einvoiceLink: Value::nullableString($data, 'einvoice'),
             client: Value::array($data, 'client') === [] ? null : ClientData::fromArray(Value::array($data, 'client')),
-            einvoiceStatus: Value::array($data, 'einvoiceStatus') === [] ? null : EinvoiceStatusData::fromArray(Value::array($data, 'einvoiceStatus')),
+            einvoiceStatus: Value::array($data, 'einvoiceStatus') === []
+                ? null
+                : EinvoiceStatusData::fromArray(Value::array($data, 'einvoiceStatus')),
             products: ProductData::collect($data['products'] ?? []),
             collects: CollectData::collect($data['collects'] ?? []),
             raw: $data,

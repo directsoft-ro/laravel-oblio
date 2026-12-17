@@ -25,7 +25,12 @@ it('serializes an invoice with nested DTOs', function () {
         client: new Client(name: 'Client SRL', vatPayer: true),
         products: [
             new Product(name: 'Cafea', price: '12.5', quantity: 2, productType: ProductType::Goods, vatIncluded: false),
-            new Discount(name: 'Reducere', discount: 10, discountType: DiscountType::Percentage, discountAllAbove: true),
+            new Discount(
+                name: 'Reducere',
+                discount: 10,
+                discountType: DiscountType::Percentage,
+                discountAllAbove: true,
+            ),
         ],
         clientLocation: new ClientLocation('PL', 'PL-1', 'Romania', 'Cluj', 'Cluj-Napoca', 'Str. B 3'),
         number: 5,
@@ -43,7 +48,14 @@ it('serializes an invoice with nested DTOs', function () {
             ['name' => 'Cafea', 'price' => '12.5', 'quantity' => 2, 'vatIncluded' => 0, 'productType' => 'Marfa'],
             ['name' => 'Reducere', 'discount' => 10, 'discountType' => 'procentual', 'discountAllAbove' => 1],
         ],
-        'clientLocation' => ['name' => 'PL', 'identity' => 'PL-1', 'country' => 'Romania', 'state' => 'Cluj', 'city' => 'Cluj-Napoca', 'address' => 'Str. B 3'],
+        'clientLocation' => [
+            'name' => 'PL',
+            'identity' => 'PL-1',
+            'country' => 'Romania',
+            'state' => 'Cluj',
+            'city' => 'Cluj-Napoca',
+            'address' => 'Str. B 3',
+        ],
         'number' => 5,
         'selesAgent' => 'Ana',
         'referenceDocument' => ['type' => 'Proforma', 'seriesName' => 'PR', 'number' => 8],
@@ -54,13 +66,29 @@ it('serializes an invoice with nested DTOs', function () {
 });
 
 it('omits null fields and does not disable auto series without a number', function () {
-    expect((new Proforma(cif: 'RO1', seriesName: 'PR', client: ['name' => 'X'], currency: 'EUR', noticeNumber: 'A1'))->toArray())
-        ->toBe(['cif' => 'RO1', 'seriesName' => 'PR', 'client' => ['name' => 'X'], 'products' => [], 'currency' => 'EUR', 'noticeNumber' => 'A1']);
+    $proforma = new Proforma(
+        cif: 'RO1',
+        seriesName: 'PR',
+        client: ['name' => 'X'],
+        currency: 'EUR',
+        noticeNumber: 'A1',
+    );
+
+    expect($proforma->toArray())->toBe([
+        'cif' => 'RO1',
+        'seriesName' => 'PR',
+        'client' => ['name' => 'X'],
+        'products' => [],
+        'currency' => 'EUR',
+        'noticeNumber' => 'A1',
+    ]);
 });
 
 it('has no notice number on notices', function () {
+    $notice = new Notice(cif: 'RO1', seriesName: 'AV', client: new Client('X'), useStock: true);
+
     expect(property_exists(Notice::class, 'noticeNumber'))->toBeFalse()
-        ->and((new Notice(cif: 'RO1', seriesName: 'AV', client: new Client('X'), useStock: true))->toArray())->toHaveKey('useStock', 1);
+        ->and($notice->toArray())->toHaveKey('useStock', 1);
 });
 
 it('returns a changed copy with with()', function () {

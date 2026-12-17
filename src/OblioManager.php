@@ -51,7 +51,11 @@ class OblioManager extends Manager
      */
     public function createLogDriver(): OblioDriverInterface
     {
-        return new OblioDriver(new LogTransport($this->container->make(LoggerInterface::class)), $this->config, requireCif: false);
+        return new OblioDriver(
+            new LogTransport($this->container->make(LoggerInterface::class)),
+            $this->config,
+            requireCif: false,
+        );
     }
 
     /**

@@ -11,7 +11,9 @@ use Oblio\Oblio\OblioInterface;
  */
 function facadeMethods(): array
 {
-    preg_match_all('/@method\s+static\s+.+?\s(\w+)\(/', (string) (new ReflectionClass(OblioFacade::class))->getDocComment(), $matches);
+    $docblock = (string) (new ReflectionClass(OblioFacade::class))->getDocComment();
+
+    preg_match_all('/@method\s+static\s+.+?\s(\w+)\(/', $docblock, $matches);
 
     return array_combine($matches[1], $matches[0]);
 }
@@ -22,11 +24,16 @@ function facadeMethods(): array
  */
 function methodNames(string $class): array
 {
-    return array_map(fn (ReflectionMethod $method): string => $method->getName(), (new ReflectionClass($class))->getMethods());
+    return array_map(
+        fn (ReflectionMethod $method): string => $method->getName(),
+        (new ReflectionClass($class))->getMethods(),
+    );
 }
 
 it('declares every driver method on the contract', function () {
-    expect(array_values(array_diff(methodNames(OblioDriverInterface::class), methodNames(OblioInterface::class))))->toBe([]);
+    $missing = array_diff(methodNames(OblioDriverInterface::class), methodNames(OblioInterface::class));
+
+    expect(array_values($missing))->toBe([]);
 });
 
 it('documents every contract method on the facade', function () {

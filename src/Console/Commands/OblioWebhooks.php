@@ -22,7 +22,9 @@ class OblioWebhooks extends Command
         $topic = $this->stringOption('topic');
 
         if ($topic !== null && WebhookTopic::tryFrom($topic) === null) {
-            $this->components->error('Unknown topic. Valid topics: '.implode(', ', array_column(WebhookTopic::cases(), 'value')));
+            $topics = implode(', ', array_column(WebhookTopic::cases(), 'value'));
+
+            $this->components->error('Unknown topic. Valid topics: '.$topics);
 
             return self::FAILURE;
         }
@@ -39,7 +41,14 @@ class OblioWebhooks extends Command
 
         $this->table(
             ['ID', 'CIF', 'Topic', 'Endpoint'],
-            $webhooks->map(fn (WebhookData $webhook): array => [$webhook->id, $webhook->cif, $webhook->topic, $webhook->endpoint])->all(),
+            $webhooks
+                ->map(fn (WebhookData $webhook): array => [
+                    $webhook->id,
+                    $webhook->cif,
+                    $webhook->topic,
+                    $webhook->endpoint,
+                ])
+                ->all(),
         );
 
         return self::SUCCESS;

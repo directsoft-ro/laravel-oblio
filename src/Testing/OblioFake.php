@@ -19,7 +19,9 @@ class OblioFake extends OblioDriver
     protected FakeTransport $fake;
 
     /**
-     * @param  array<string, array<array-key, mixed>|string>  $responses  path pattern => data (or raw body for downloads)
+     * Responses keyed by path pattern: data, or the raw body for downloads.
+     *
+     * @param  array<string, array<array-key, mixed>|string>  $responses
      */
     public function __construct(Repository $config, array $responses = [])
     {
@@ -64,7 +66,11 @@ class OblioFake extends OblioDriver
      */
     public function assertNotSent(string $path, ?Closure $callback = null): void
     {
-        PHPUnit::assertSame([], $this->matching($path, $callback), "An unexpected Oblio request to [{$path}] was sent.");
+        PHPUnit::assertSame(
+            [],
+            $this->matching($path, $callback),
+            "An unexpected Oblio request to [{$path}] was sent.",
+        );
     }
 
     /**
@@ -90,7 +96,8 @@ class OblioFake extends OblioDriver
     {
         $this->assertSent(
             'docs/'.$type->value,
-            fn (array $payload, string $method): bool => $method === 'POST' && ($callback === null || $callback($payload)),
+            fn (array $payload, string $method): bool => $method === 'POST'
+                && ($callback === null || $callback($payload)),
         );
     }
 

@@ -97,7 +97,9 @@ class OblioDriver implements OblioDriverInterface
         ];
 
         if (! is_string($credentials['client_id']) || $credentials['client_id'] === '') {
-            throw new OblioClientIdMissingException('The client id is missing. Set OBLIO_CLIENT_ID or pass it to authorize() / withCredentials().');
+            throw new OblioClientIdMissingException(
+                'The client id is missing. Set OBLIO_CLIENT_ID or pass it to authorize() / withCredentials().',
+            );
         }
 
         if (filter_var($credentials['client_id'], FILTER_VALIDATE_EMAIL) === false) {
@@ -105,7 +107,9 @@ class OblioDriver implements OblioDriverInterface
         }
 
         if (! is_string($credentials['client_secret']) || $credentials['client_secret'] === '') {
-            throw new OblioClientSecretMissingException('The client secret is missing. Set OBLIO_CLIENT_SECRET or pass it to authorize() / withCredentials().');
+            throw new OblioClientSecretMissingException(
+                'The client secret is missing. Set OBLIO_CLIENT_SECRET or pass it to authorize() / withCredentials().',
+            );
         }
 
         return AccessToken::fromArray($this->transport->authorize($credentials));
@@ -198,26 +202,44 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
-    public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
-    {
+    public function getDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->document('GET', 'docs/'.$type->value, $seriesName, $number, $cif);
     }
 
     #[Override]
-    public function cancelDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
-    {
+    public function cancelDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->document('PUT', 'docs/'.$type->value.'/cancel', $seriesName, $number, $cif);
     }
 
     #[Override]
-    public function restoreDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
-    {
+    public function restoreDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->document('PUT', 'docs/'.$type->value.'/restore', $seriesName, $number, $cif);
     }
 
     #[Override]
-    public function deleteDocument(DocumentType $type, string $seriesName, int|string $number, bool $deleteCollect = false, ?string $idempotencyKey = null, ?string $cif = null): DocumentData
-    {
+    public function deleteDocument(
+        DocumentType $type,
+        string $seriesName,
+        int|string $number,
+        bool $deleteCollect = false,
+        ?string $idempotencyKey = null,
+        ?string $cif = null,
+    ): DocumentData {
         $extra = array_filter([
             'deleteCollect' => $deleteCollect ? 1 : null,
             'idempotencyKey' => $idempotencyKey,
@@ -227,8 +249,12 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
-    public function collectInvoice(string $seriesName, int|string $number, Collect|array $collect, ?string $cif = null): DocumentData
-    {
+    public function collectInvoice(
+        string $seriesName,
+        int|string $number,
+        Collect|array $collect,
+        ?string $cif = null,
+    ): DocumentData {
         return $this->document('PUT', 'docs/invoice/collect', $seriesName, $number, $cif, [
             'collect' => $collect instanceof Collect ? $collect->toArray() : $collect,
         ]);
@@ -295,8 +321,12 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
-    public function createWebhook(WebhookTopic|string $topic, string $endpoint, ?string $apiKey = null, ?string $cif = null): WebhookData
-    {
+    public function createWebhook(
+        WebhookTopic|string $topic,
+        string $endpoint,
+        ?string $apiKey = null,
+        ?string $cif = null,
+    ): WebhookData {
         $payload = array_filter([
             'cif' => $this->cif($cif),
             'topic' => $topic instanceof WebhookTopic ? $topic->value : $topic,
@@ -333,7 +363,9 @@ class OblioDriver implements OblioDriverInterface
      */
     protected function download(string $path, array $query): string
     {
-        return $this->withAuthentication(fn (?string $token): string => $this->transport->download($path, $query, $token));
+        return $this->withAuthentication(
+            fn (?string $token): string => $this->transport->download($path, $query, $token),
+        );
     }
 
     /**
@@ -428,9 +460,17 @@ class OblioDriver implements OblioDriverInterface
     /**
      * @param  array<string, mixed>  $extra
      */
-    protected function document(string $method, string $path, string $seriesName, int|string $number, ?string $cif, array $extra = []): DocumentData
-    {
-        return DocumentData::fromArray($this->send($method, $path, [...$this->documentKey($seriesName, $number, $cif), ...$extra], asJson: false));
+    protected function document(
+        string $method,
+        string $path,
+        string $seriesName,
+        int|string $number,
+        ?string $cif,
+        array $extra = [],
+    ): DocumentData {
+        $payload = [...$this->documentKey($seriesName, $number, $cif), ...$extra];
+
+        return DocumentData::fromArray($this->send($method, $path, $payload, asJson: false));
     }
 
     /**

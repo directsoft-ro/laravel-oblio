@@ -47,7 +47,13 @@ abstract class TestCase extends Orchestra
     protected function fakeOblioWithToken(array $responses): void
     {
         Http::fake([
-            'www.oblio.eu/api/authorize/token' => Http::response(['access_token' => 't', 'expires_in' => 3600, 'token_type' => 'Bearer', 'scope' => '', 'request_time' => 1]),
+            'www.oblio.eu/api/authorize/token' => Http::response([
+                'access_token' => 't',
+                'expires_in' => 3600,
+                'token_type' => 'Bearer',
+                'scope' => '',
+                'request_time' => 1,
+            ]),
             ...$responses,
         ]);
     }

@@ -243,3 +243,31 @@ it('caches the token of the log driver instead of authorizing on every call', fu
 
     Log::shouldHaveReceived('info')->with('[oblio] POST authorize/token')->once();
 });
+
+it('caches a token whose response has no request_time', function () {
+    $response = tokenResponse();
+    unset($response['request_time']);
+
+    Http::fake([
+        'www.oblio.eu/api/authorize/token' => Http::response($response),
+        '*' => Http::response(emptyEnvelope()),
+    ]);
+
+    Oblio::series();
+    Oblio::series();
+    Oblio::series();
+
+    expect(tokenRequests())->toBe(1);
+});
+
+it('stores the request_time it filled in, so the cached token keeps its age', function () {
+    $response = tokenResponse();
+    unset($response['request_time']);
+    $token = AccessToken::fromArray($response);
+    $key = TokenProvider::key('me@example.com');
+
+    app(TokenStore::class)->put($key, $token);
+
+    expect(Cache::get($key))->toHaveKey('request_time', $token->request_time)
+        ->and(app(TokenStore::class)->get($key)?->request_time)->toBe($token->request_time);
+});

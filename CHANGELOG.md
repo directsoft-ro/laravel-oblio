@@ -4,6 +4,7 @@
 
 ### Fixed
 - `collectInvoice()`, `deleteDocument()`, `sendEinvoice()` and webhook deletion are no longer retried after a timeout or a 429 unless they carry an `idempotencyKey`, so a payment can no longer be recorded twice and a successful delete is no longer reported as failed.
+- A token response without `request_time` is taken as issued now, so it is cached instead of being requested again on every call; the cache keeps the filled-in value.
 - The authentication docs warn that changing `oblio.client_id` / `oblio.client_secret` at runtime does not switch the account of the default driver; use `withCredentials()`.
 - The `oblio.driver` config comment: an unknown driver name throws an `InvalidArgumentException`; only an empty value falls back to `null`.
 

@@ -39,7 +39,9 @@ class CacheTokenStore implements LocksTokens, TokenStore
         $ttl = $token->expiresAt() - time() - $this->leeway;
 
         if ($ttl > 0) {
-            $this->repository()->put($key, $token->raw === [] ? $token->toArray() : $token->raw, $ttl);
+            // The typed fields win over the raw payload, so a request_time filled in
+            // when the response lacked one is kept and the token does not look fresh on every read.
+            $this->repository()->put($key, [...$token->raw, ...$token->toArray()], $ttl);
         }
     }
 

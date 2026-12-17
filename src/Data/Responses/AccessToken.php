@@ -23,14 +23,20 @@ final readonly class AccessToken extends ResponseData
         //
     }
 
+    /**
+     * A missing or invalid request_time is taken as now, so the token can still
+     * be cached and renewed on time instead of counting as already expired.
+     */
     public static function fromArray(array $data): static
     {
+        $requestTime = Value::nullableInt($data, 'request_time');
+
         return new self(
             access_token: Value::string($data, 'access_token'),
             expires_in: Value::int($data, 'expires_in'),
             token_type: Value::string($data, 'token_type'),
             scope: Value::string($data, 'scope'),
-            request_time: Value::int($data, 'request_time'),
+            request_time: $requestTime !== null && $requestTime > 0 ? $requestTime : time(),
             raw: $data,
         );
     }

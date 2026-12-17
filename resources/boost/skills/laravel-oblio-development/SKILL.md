@@ -14,7 +14,7 @@ Use this skill when a Laravel application needs to issue or manage documents thr
 
 ## Primary Goal
 
-- apply the `Oblio\Oblio\Facades\Oblio` facade and the payload builders in the smallest correct way
+- apply the `Oblio\Oblio\Facades\Oblio` facade (or inject `Oblio\Oblio\OblioInterface`) and the payload builders in the smallest correct way
 
 ## Workflow
 
@@ -38,6 +38,8 @@ $oblio->createInvoice($invoice);
 Manual tokens still work and take precedence: `Oblio::withToken($token)` (string or `AccessToken` from `Oblio::authorize()`). `Oblio::forgetToken()` drops a cached token. Bind `Oblio\Oblio\Auth\TokenStore` to store tokens elsewhere (also implement `LocksTokens` for cross-process locking). Without credentials and token, API calls throw `UnexpectedValueException`.
 
 ### 3. Call the API
+
+Use the facade, or type-hint `Oblio\Oblio\OblioInterface` for constructor injection (same methods, same singleton; `Oblio::fake()` applies to it too).
 
 - nomenclatures: `companies()`, `vatRates()`, `clients($filters)`, `products($filters)`, `series()`, `languages()`, `management()`; each returns a `Collection` of typed readonly DTOs (`VatRateData`, `ClientData`, `ProductData` with `stock`, ...) from `Data\Responses`, with numbers/flags already cast and the original payload in `->raw`
 - create: `createInvoice()`, `createProforma()`, `createNotice()`, `createTaxReceipt()` with the readonly DTOs `Data\Requests\Invoice` / `Proforma` / `Notice` / `TaxReceipt` (bon fiscal: invoice fields plus `operations: [new Operation(OperationType::Cash, 20)]`, types `cash`/`card`/`voucher`/`modern`) (named arguments; `cif`, `seriesName`, `client` required) or a plain array; return `DocumentData` (`seriesName`, `number`, `link`)

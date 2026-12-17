@@ -35,6 +35,14 @@ arch('package exceptions implement OblioThrowable')
     ->classes()
     ->toImplement('Oblio\Oblio\Exceptions\OblioThrowable');
 
+arch('the Oblio class implements the injectable contract')
+    ->expect('Oblio\Oblio\Oblio')
+    ->toImplement('Oblio\Oblio\OblioInterface');
+
+arch('the API methods are declared once, in OblioApiInterface')
+    ->expect(['Oblio\Oblio\OblioInterface', 'Oblio\Oblio\Drivers\OblioDriverInterface'])
+    ->toExtend('Oblio\Oblio\OblioApiInterface');
+
 arch('enums are enums')
     ->expect('Oblio\Oblio\Enums')
     ->toBeEnums();

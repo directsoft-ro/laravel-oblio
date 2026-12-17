@@ -26,6 +26,7 @@ class OblioServiceProvider extends ServiceProvider
 
         $this->app->singleton(OblioManager::class);
         $this->app->singleton(Oblio::class);
+        $this->app->alias(Oblio::class, OblioInterface::class);
 
         $this->app->bindIf(TokenStore::class, function (Application $app): TokenStore {
             $config = $app->make(Repository::class);

@@ -5,6 +5,7 @@
 **Cuprins**
 
 - [Pornire rapidă](#pornire-rapidă)
+- [Injectarea dependențelor](#injectarea-dependențelor)
 - [Arhitectură](#arhitectură)
 - [Harta endpoint-urilor](#harta-endpoint-urilor)
 
@@ -38,17 +39,38 @@ $invoice = Oblio::createInvoice(new Invoice(
 return redirect($invoice->link); // PDF
 ```
 
+## Injectarea dependențelor
+
+`Oblio\Oblio\OblioInterface` este echivalentul injectabil al fațadei: aceleași metode (`driver()`, `withToken()`, `withCredentials()`, `forgetToken()`, `webhookVerificationResponse()` și toate metodele API), rezolvate la același singleton. `Oblio::fake()` se aplică și instanțelor injectate.
+
+```php
+use Oblio\Oblio\Data\Requests\Invoice;
+use Oblio\Oblio\Data\Responses\DocumentData;
+use Oblio\Oblio\OblioInterface;
+
+final readonly class IssueInvoice
+{
+    public function __construct(private OblioInterface $oblio) {}
+
+    public function __invoke(Invoice $invoice): DocumentData
+    {
+        return $this->oblio->createInvoice($invoice);
+    }
+}
+```
+
 ## Arhitectură
 
 ```
-Facades\Oblio -> Oblio -> OblioManager -> OblioDriver (o metodă per endpoint, validarea datelor)
-                                         -> Transport: HttpTransport | LogTransport | NullTransport | Testing\FakeTransport
+Facades\Oblio | OblioInterface -> Oblio -> OblioManager -> OblioDriver (o metodă per endpoint, validarea datelor)
+                                                          -> Transport: HttpTransport | LogTransport | NullTransport | Testing\FakeTransport
 ```
 
 - `Data\Requests` (DTO-uri imutabile pentru cereri), `Data\Responses` (DTO-uri imutabile și tipizate pentru răspunsuri; fiecare păstrează payload-ul original în `raw`), `Enums` și `Exceptions` nu depind de HTTP. `tests/ArchTest.php` verifică acest lucru.
 - Driverele construiesc payload-urile. Doar clasele `Transport` comunică prin rețea.
 - `oblio`, `log`, `null` și `fake` sunt toate `OblioDriver` (`OblioFake` îl extinde cu aserțiuni) și diferă doar prin transport, deci fiecare endpoint se comportă la fel pe orice driver.
-- Docblock-urile `@method` ale fațadei sunt verificate față de `OblioDriverInterface` de `tests/Unit/FacadeDocblockTest.php`.
+- Metodele API sunt declarate o singură dată, în `OblioApiInterface`. `OblioInterface` (fațadă și injectare) și `OblioDriverInterface` (drivere) o extind și adaugă doar gestionarea proprie a tokenurilor.
+- `tests/Unit/FacadeDocblockTest.php` verifică faptul că `OblioInterface` declară toate metodele din `OblioDriverInterface` și că docblock-urile `@method` ale fațadei corespund cu `OblioInterface`.
 
 ## Harta endpoint-urilor
 

@@ -5,6 +5,7 @@
 **Contents**
 
 - [Quick start](#quick-start)
+- [Dependency injection](#dependency-injection)
 - [Architecture](#architecture)
 - [Endpoint map](#endpoint-map)
 
@@ -38,17 +39,38 @@ $invoice = Oblio::createInvoice(new Invoice(
 return redirect($invoice->link); // PDF
 ```
 
+## Dependency injection
+
+`Oblio\Oblio\OblioInterface` is the injectable equivalent of the facade: the same methods (`driver()`, `withToken()`, `withCredentials()`, `forgetToken()`, `webhookVerificationResponse()` and every API method), resolved to the same singleton. `Oblio::fake()` also applies to injected instances.
+
+```php
+use Oblio\Oblio\Data\Requests\Invoice;
+use Oblio\Oblio\Data\Responses\DocumentData;
+use Oblio\Oblio\OblioInterface;
+
+final readonly class IssueInvoice
+{
+    public function __construct(private OblioInterface $oblio) {}
+
+    public function __invoke(Invoice $invoice): DocumentData
+    {
+        return $this->oblio->createInvoice($invoice);
+    }
+}
+```
+
 ## Architecture
 
 ```
-Facades\Oblio -> Oblio -> OblioManager -> OblioDriver (one method per endpoint, input validation)
-                                         -> Transport: HttpTransport | LogTransport | NullTransport | Testing\FakeTransport
+Facades\Oblio | OblioInterface -> Oblio -> OblioManager -> OblioDriver (one method per endpoint, input validation)
+                                                          -> Transport: HttpTransport | LogTransport | NullTransport | Testing\FakeTransport
 ```
 
 - `Data\Requests` (immutable request DTOs), `Data\Responses` (immutable, typed response DTOs; each keeps the original payload in `raw`), `Enums` and `Exceptions` have no dependency on HTTP. `tests/ArchTest.php` enforces this.
 - Drivers build payloads. Only `Transport` classes talk to the network.
 - `oblio`, `log`, `null` and `fake` are all `OblioDriver` (`OblioFake` extends it with assertions) and differ only in their transport, so every endpoint behaves the same on every driver.
-- The facade's `@method` docblocks are checked against `OblioDriverInterface` by `tests/Unit/FacadeDocblockTest.php`.
+- The API methods are declared once, in `OblioApiInterface`. `OblioInterface` (facade and injection) and `OblioDriverInterface` (drivers) extend it and add only their own token handling.
+- `tests/Unit/FacadeDocblockTest.php` checks that `OblioInterface` declares every `OblioDriverInterface` method and that the facade's `@method` docblocks match `OblioInterface`.
 
 ## Endpoint map
 

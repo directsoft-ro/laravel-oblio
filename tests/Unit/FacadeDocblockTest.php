@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Oblio\Oblio\Drivers\OblioDriverInterface;
 use Oblio\Oblio\Facades\Oblio as OblioFacade;
-use Oblio\Oblio\Oblio;
+use Oblio\Oblio\OblioInterface;
 
 /**
  * @return array<string, string> method => "@method" line
@@ -16,31 +16,33 @@ function facadeMethods(): array
     return array_combine($matches[1], $matches[0]);
 }
 
-it('documents every driver method on the facade', function () {
-    $driverMethods = array_map(
-        fn (ReflectionMethod $method): string => $method->getName(),
-        (new ReflectionClass(OblioDriverInterface::class))->getMethods(),
-    );
+/**
+ * @param  class-string  $class
+ * @return list<string>
+ */
+function methodNames(string $class): array
+{
+    return array_map(fn (ReflectionMethod $method): string => $method->getName(), (new ReflectionClass($class))->getMethods());
+}
 
-    expect(array_diff($driverMethods, array_keys(facadeMethods())))->toBe([]);
+it('declares every driver method on the contract', function () {
+    expect(array_values(array_diff(methodNames(OblioDriverInterface::class), methodNames(OblioInterface::class))))->toBe([]);
 });
 
-it('documents only methods that exist', function () {
-    $available = [
-        ...array_map(fn (ReflectionMethod $m): string => $m->getName(), (new ReflectionClass(OblioDriverInterface::class))->getMethods()),
-        ...array_map(fn (ReflectionMethod $m): string => $m->getName(), (new ReflectionClass(Oblio::class))->getMethods(ReflectionMethod::IS_PUBLIC)),
-    ];
-
-    expect(array_diff(array_keys(facadeMethods()), $available))->toBe([]);
+it('documents every contract method on the facade', function () {
+    expect(array_values(array_diff(methodNames(OblioInterface::class), array_keys(facadeMethods()))))->toBe([]);
 });
 
-it('documents the same return type as the interface', function () {
+it('documents only contract methods on the facade', function () {
+    expect(array_values(array_diff(array_keys(facadeMethods()), methodNames(OblioInterface::class))))->toBe([]);
+});
+
+it('documents the same return type as the contract', function () {
     $lines = facadeMethods();
 
-    foreach ((new ReflectionClass(OblioDriverInterface::class))->getMethods() as $method) {
+    foreach ((new ReflectionClass(OblioInterface::class))->getMethods() as $method) {
         $type = ltrim((string) $method->getReturnType(), '?');
-        $short = $type === 'static' ? 'OblioDriverInterface' : class_basename($type);
 
-        expect($lines[$method->getName()])->toContain($short);
+        expect($lines[$method->getName()])->toContain(class_basename($type));
     }
 });

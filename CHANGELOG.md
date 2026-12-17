@@ -2,6 +2,9 @@
 
 ## [Unreleased](https://github.com/directsoft/laravel-oblio/compare/v0.2.0...1.x)
 
+### Added
+- `Oblio\Oblio\OblioInterface` contract, the injectable equivalent of the `Oblio` facade. It is bound to the same singleton, and `Oblio::fake()` applies to injected instances. `Oblio\Oblio\Oblio` implements every API method explicitly instead of only through `__call`. The API methods are declared once in `OblioApiInterface`, which `OblioInterface` and `OblioDriverInterface` extend.
+
 ## [v0.2.0](https://github.com/directsoft/laravel-oblio/compare/v0.1.0...v0.2.0) - 2026-12-17
 
 ### Added

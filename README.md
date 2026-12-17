@@ -61,6 +61,16 @@ $invoice = Oblio::createInvoice(new Invoice(
 $invoice->link; // PDF
 ```
 
+Prefer dependency injection? Type-hint `Oblio\Oblio\OblioInterface`. It resolves to the same instance as the facade and has the same methods:
+
+```php
+use Oblio\Oblio\OblioInterface;
+
+public function __construct(private OblioInterface $oblio) {}
+
+$this->oblio->createInvoice($invoice);
+```
+
 ## Documentation
 
 **Official Oblio API:** [oblio.eu/api](https://www.oblio.eu/api)

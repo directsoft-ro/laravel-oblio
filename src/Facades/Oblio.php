@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Oblio\Oblio\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use Oblio\Oblio\OblioInterface;
 use Oblio\Oblio\OblioManager;
 use Oblio\Oblio\Testing\OblioFake;
 
@@ -40,7 +41,7 @@ use Oblio\Oblio\Testing\OblioFake;
  * @method static \Oblio\Oblio\Data\Responses\WebhookData createWebhook(\Oblio\Oblio\Enums\WebhookTopic|string $topic, string $endpoint, ?string $apiKey = null, ?string $cif = null)
  * @method static \Oblio\Oblio\Data\Responses\WebhookData deleteWebhook(int|string $id)
  *
- * @see \Oblio\Oblio\Oblio
+ * @see OblioInterface
  */
 class Oblio extends Facade
 {

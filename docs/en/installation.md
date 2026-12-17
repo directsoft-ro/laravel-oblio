@@ -1,3 +1,5 @@
+🇬🇧 English | [🇷🇴 Română](../ro/installation.md)
+
 # Installation and configuration
 
 ```bash

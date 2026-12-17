@@ -61,13 +61,25 @@ $invoice->link; // PDF
 
 ## Documentation
 
-- [Installation and configuration](docs/installation.md)
-- [Authentication](docs/authentication.md)
-- [Nomenclatures](docs/nomenclatures.md)
-- [Documents](docs/documents.md)
-- [e-Factura (SPV)](docs/einvoice.md)
-- [Webhooks](docs/webhooks.md)
-- [Errors and testing](docs/errors-and-testing.md)
+**English:** [developer guide](docs/en/README.md)
+
+- [Installation and configuration](docs/en/installation.md)
+- [Authentication](docs/en/authentication.md)
+- [Nomenclatures](docs/en/nomenclatures.md)
+- [Documents](docs/en/documents.md)
+- [e-Factura (SPV)](docs/en/einvoice.md)
+- [Webhooks](docs/en/webhooks.md)
+- [Errors and testing](docs/en/errors-and-testing.md)
+
+**Română:** [ghid pentru dezvoltatori](docs/ro/README.md)
+
+- [Instalare și configurare](docs/ro/installation.md)
+- [Autentificare](docs/ro/authentication.md)
+- [Nomenclatoare](docs/ro/nomenclatures.md)
+- [Documente](docs/ro/documents.md)
+- [e-Factura (SPV)](docs/ro/einvoice.md)
+- [Webhooks](docs/ro/webhooks.md)
+- [Erori și testare](docs/ro/errors-and-testing.md)
 
 ## Changelog
 

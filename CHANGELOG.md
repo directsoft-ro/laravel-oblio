@@ -15,7 +15,7 @@
 - `Oblio::fake()` with assertions for testing applications.
 - `oblio:webhooks`, `oblio:webhooks:create` and `oblio:webhooks:delete` commands.
 - `log` driver with redaction of personal data, and a `null` driver.
-- Developer documentation in `docs/`.
+- Developer documentation in English (`docs/en/`) and Romanian (`docs/ro/`), linked separately from `README.md`.
 - `OblioThrowable` interface implemented by every package exception.
 
 ### Changed

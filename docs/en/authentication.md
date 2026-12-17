@@ -1,3 +1,5 @@
+🇬🇧 English | [🇷🇴 Română](../ro/authentication.md)
+
 # Authentication
 
 Oblio uses OAuth 2 client credentials. A token is valid for `expires_in` seconds (3600). There is no refresh token: a new one is requested when it expires.

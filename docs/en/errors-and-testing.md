@@ -1,3 +1,5 @@
+🇬🇧 English | [🇷🇴 Română](../ro/errors-and-testing.md)
+
 # Errors and testing
 
 ## Exceptions

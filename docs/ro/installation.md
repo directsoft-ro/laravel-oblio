@@ -1,0 +1,62 @@
+[🇬🇧 English](../en/installation.md) | 🇷🇴 Română
+
+# Instalare și configurare
+
+```bash
+composer require directsoft/laravel-oblio
+php artisan vendor:publish --tag="oblio-config"   # opțional, creează config/oblio.php
+```
+
+## Variabile de mediu
+
+```dotenv
+OBLIO_DRIVER=oblio                 # oblio | log | null
+OBLIO_CLIENT_ID=you@example.com    # e-mailul cu care te autentifici în Oblio
+OBLIO_CLIENT_SECRET=xxxxxxxx       # Oblio > Setari > Date Cont (se schimbă la resetarea parolei)
+OBLIO_CIF=RO12345678               # firma implicită pentru orice apel fără CIF explicit
+OBLIO_TIMEOUT=30                   # secunde
+OBLIO_RETRY_TIMES=3                # numărul total de încercări la 429 / erori de conexiune
+OBLIO_RETRY_SLEEP_MS=1000
+OBLIO_HTTP_USER_AGENT=             # opțional
+```
+
+## Drivere
+
+| Driver | Comportament |
+|---|---|
+| `oblio` | Apelează API-ul real. |
+| `log` | Nu trimite nimic. Scrie fiecare apel în loggerul implicit și maschează datele personale (detalii client, e-mailuri, telefoane, IBAN-uri, chei API). Util pentru staging. |
+| `null` | Nu trimite nimic și returnează răspunsuri goale. |
+
+```php
+Oblio::driver('log')->series();   // folosește un anumit driver o singură dată
+```
+
+Toate driverele sunt aceeași clasă `OblioDriver` și diferă doar prin transport (`HttpTransport`, `LogTransport` sau `NullTransport`). Validarea datelor (credențiale, câmpuri obligatorii) funcționează identic peste tot. Singurele diferențe: `log` și `null` nu trimit nimic și acceptă lipsa CIF-ului.
+
+## CIF implicit
+
+Orice metodă care are nevoie de o firmă acceptă `?string $cif` ca ultim argument. Dacă lipsește, se folosește `config('oblio.cif')`. Dacă niciunul nu e setat, se aruncă `Oblio\Oblio\Exceptions\OblioCifMissingException` înainte de a trimite vreo cerere.
+
+```php
+use Oblio\Oblio\Exceptions\OblioCifMissingException;
+
+try {
+    Oblio::series();
+} catch (OblioCifMissingException $e) {
+    // setează OBLIO_CIF sau transmite CIF-ul: Oblio::series('RO12345678')
+}
+```
+
+Driverul `null` nu o aruncă niciodată: fără CIF trimite unul gol.
+
+```php
+Oblio::series();             // OBLIO_CIF
+Oblio::series('RO99999999'); // altă firmă din același cont
+```
+
+## Reîncercări și limite de rată
+
+Oblio permite 30 de cereri la 100 de secunde pentru crearea documentelor și 30 de cereri la 10 secunde pentru restul. Pachetul reîncearcă la HTTP 429 și la erori de conexiune, de `retry.times` ori în total.
+
+Crearea documentelor (`POST /docs/*`) se reîncearcă **doar dacă payload-ul are `idempotencyKey`**, astfel încât o reîncercare să nu poată crea o factură duplicat. Setează `OBLIO_RETRY_TIMES=1` pentru a dezactiva reîncercările.

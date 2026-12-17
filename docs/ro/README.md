@@ -1,24 +1,26 @@
-# Laravel Oblio: developer guide
+[🇬🇧 English](../en/README.md) | 🇷🇴 Română
 
-`directsoft/laravel-oblio` wraps the [Oblio.eu REST API](https://www.oblio.eu/api) for Laravel.
+# Laravel Oblio: ghid pentru dezvoltatori
 
-| Guide | Covers |
+`directsoft/laravel-oblio` integrează [API-ul REST Oblio.eu](https://www.oblio.eu/api) în Laravel.
+
+| Ghid | Conținut |
 |---|---|
-| [Installation and configuration](installation.md) | `.env`, config, drivers, retries |
-| [Authentication](authentication.md) | Automatic tokens, `withCredentials()`, custom token store, manual tokens |
-| [Nomenclatures](nomenclatures.md) | companies, VAT rates, clients, products, series, languages, management |
-| [Documents](documents.md) | invoices, proformas, notices: create, get, cancel, restore, delete, collect, list |
-| [e-Factura (SPV)](einvoice.md) | sending to SPV, statuses, downloading the archive |
-| [Webhooks](webhooks.md) | topics, verification, Artisan commands |
-| [Errors and testing](errors-and-testing.md) | `OblioException`, rate limits, `Oblio::fake()` |
+| [Instalare și configurare](installation.md) | `.env`, config, drivere, reîncercări |
+| [Autentificare](authentication.md) | Tokenuri automate, `withCredentials()`, stocare personalizată a tokenului, tokenuri manuale |
+| [Nomenclatoare](nomenclatures.md) | firme, cote TVA, clienți, produse, serii, limbi, gestiuni |
+| [Documente](documents.md) | facturi, proforme, avize: creare, citire, anulare, restaurare, ștergere, încasare, listare |
+| [e-Factura (SPV)](einvoice.md) | trimitere în SPV, statusuri, descărcarea arhivei |
+| [Webhooks](webhooks.md) | topicuri, verificare, comenzi Artisan |
+| [Erori și testare](errors-and-testing.md) | `OblioException`, limite de rată, `Oblio::fake()` |
 
-## Quick start
+## Pornire rapidă
 
 ```php
 use Oblio\Oblio\Data\Requests\{Client, Invoice, Product};
 use Oblio\Oblio\Facades\Oblio;
 
-// Tokens are requested, cached and renewed automatically from OBLIO_CLIENT_ID / OBLIO_CLIENT_SECRET.
+// Tokenurile sunt cerute, puse în cache și reînnoite automat din OBLIO_CLIENT_ID / OBLIO_CLIENT_SECRET.
 
 $invoice = Oblio::createInvoice(new Invoice(
     cif: config('oblio.cif'),
@@ -30,21 +32,21 @@ $invoice = Oblio::createInvoice(new Invoice(
 return redirect($invoice->link); // PDF
 ```
 
-## Architecture
+## Arhitectură
 
 ```
-Facades\Oblio -> Oblio -> OblioManager -> OblioDriver (one method per endpoint, input validation)
+Facades\Oblio -> Oblio -> OblioManager -> OblioDriver (o metodă per endpoint, validarea datelor)
                                          -> Transport: HttpTransport | LogTransport | NullTransport | Testing\FakeTransport
 ```
 
-- `Data\Requests` (immutable request DTOs), `Data\Responses` (immutable, typed response DTOs; each keeps the original payload in `raw`), `Enums` and `Exceptions` have no dependency on HTTP. `tests/ArchTest.php` enforces this.
-- Drivers build payloads. Only `Transport` classes talk to the network.
-- `oblio`, `log`, `null` and `fake` are all `OblioDriver` (`OblioFake` extends it with assertions) and differ only in their transport, so every endpoint behaves the same on every driver.
-- The facade's `@method` docblocks are checked against `OblioDriverInterface` by `tests/Unit/FacadeDocblockTest.php`.
+- `Data\Requests` (DTO-uri imutabile pentru cereri), `Data\Responses` (DTO-uri imutabile și tipizate pentru răspunsuri; fiecare păstrează payload-ul original în `raw`), `Enums` și `Exceptions` nu depind de HTTP. `tests/ArchTest.php` verifică acest lucru.
+- Driverele construiesc payload-urile. Doar clasele `Transport` comunică prin rețea.
+- `oblio`, `log`, `null` și `fake` sunt toate `OblioDriver` (`OblioFake` îl extinde cu aserțiuni) și diferă doar prin transport, deci fiecare endpoint se comportă la fel pe orice driver.
+- Docblock-urile `@method` ale fațadei sunt verificate față de `OblioDriverInterface` de `tests/Unit/FacadeDocblockTest.php`.
 
-## Endpoint map
+## Harta endpoint-urilor
 
-| Oblio endpoint | Method | Returns |
+| Endpoint Oblio | Metodă | Returnează |
 |---|---|---|
 | `POST /authorize/token` | `Oblio::authorize()` | `AccessToken` |
 | `GET /nomenclature/companies` | `Oblio::companies()` | `Collection<CompanyData>` |
@@ -62,7 +64,7 @@ Facades\Oblio -> Oblio -> OblioManager -> OblioDriver (one method per endpoint, 
 | `PUT /docs/invoice/collect` | `collectInvoice()` | `DocumentData` |
 | `GET /docs/invoice/list` | `listInvoices()` | `Collection<InvoiceData>` |
 | `POST /docs/einvoice` | `sendEinvoice()` | `EinvoiceStatusData` |
-| `GET /docs/einvoice` | `downloadEinvoice()` | `string` (archive) |
+| `GET /docs/einvoice` | `downloadEinvoice()` | `string` (arhivă) |
 | `POST /webhooks` | `createWebhook()` | `WebhookData` |
 | `GET /webhooks` | `webhooks()` | `Collection<WebhookData>` |
 | `DELETE /webhooks/{id}` | `deleteWebhook()` | `WebhookData` |

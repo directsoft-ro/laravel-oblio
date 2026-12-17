@@ -83,4 +83,4 @@ Artisan: `oblio:webhooks`, `oblio:webhooks:create {topic} {endpoint} --api-key= 
 - use `idempotencyKey` when creating documents from retried jobs
 - catch `Oblio\Oblio\Exceptions\OblioException` for API errors instead of generic HTTP exceptions, or `OblioThrowable` for every package exception
 
-Full guide: `docs/` in the package (one page per API area).
+Full guide: `docs/en/` in the package (one page per API area; Romanian translation in `docs/ro/`).

@@ -1,8 +1,10 @@
+[🇬🇧 English](../en/webhooks.md) | 🇷🇴 Română
+
 # Webhooks
 
-Oblio calls your endpoint when a topic happens.
+Oblio apelează endpoint-ul tău când apare un eveniment (topic).
 
-| `WebhookTopic` | Value |
+| `WebhookTopic` | Valoare |
 |---|---|
 | `Stock` | `stock` |
 | `InvoiceSaveDraft`, `ProformaSaveDraft`, `NoticeSaveDraft`, `TaxReceiptSaveDraft` | `{Type}/SaveDraft` |
@@ -10,9 +12,9 @@ Oblio calls your endpoint when a topic happens.
 | `InvoiceCancel`, `ProformaCancel`, `NoticeCancel`, `TaxReceiptCancel` | `{Type}/Cancel` |
 | `CollectInserted` | `Collect/Inserted` |
 
-## 1. Expose an endpoint
+## 1. Expune un endpoint
 
-When the webhook is registered, Oblio verifies the endpoint: it must answer HTTP 200 with the base64 value of the `X-Oblio-Request-Id` header. `Oblio::webhookVerificationResponse()` builds that body. If you passed an `api_key`, Oblio sends it back in `X-Api-Key`.
+La înregistrarea webhook-ului, Oblio verifică endpoint-ul: acesta trebuie să răspundă cu HTTP 200 și cu valoarea base64 a headerului `X-Oblio-Request-Id`. `Oblio::webhookVerificationResponse()` construiește acest corp. Dacă ai transmis un `api_key`, Oblio îl trimite înapoi în `X-Api-Key`.
 
 ```php
 // routes/api.php
@@ -38,9 +40,9 @@ class OblioWebhookController
 }
 ```
 
-Exclude the route from CSRF protection if it is in `web.php`.
+Exclude ruta din protecția CSRF dacă este în `web.php`.
 
-## 2. Register: `POST /webhooks`
+## 2. Înregistrare: `POST /webhooks`
 
 ```php
 use Oblio\Oblio\Enums\WebhookTopic;
@@ -49,19 +51,19 @@ $webhook = Oblio::createWebhook(
     WebhookTopic::InvoiceUpdate,
     route('oblio.webhook'),
     apiKey: config('services.oblio.webhook_key'),
-    cif: 'RO12345678',            // optional, OBLIO_CIF by default
+    cif: 'RO12345678',            // opțional, implicit OBLIO_CIF
 );
 
 $webhook->id;
 ```
 
-## List: `GET /webhooks`
+## Listare: `GET /webhooks`
 
 ```php
 Oblio::webhooks()->each(fn ($w) => dump($w->id, $w->topic, $w->endpoint));
 ```
 
-## Delete: `DELETE /webhooks/{id}`
+## Ștergere: `DELETE /webhooks/{id}`
 
 ```php
 Oblio::deleteWebhook(7);
@@ -69,7 +71,7 @@ Oblio::deleteWebhook(7);
 
 ## Artisan
 
-These commands authorize with `OBLIO_CLIENT_ID` / `OBLIO_CLIENT_SECRET`:
+Aceste comenzi se autorizează cu `OBLIO_CLIENT_ID` / `OBLIO_CLIENT_SECRET`:
 
 ```bash
 php artisan oblio:webhooks

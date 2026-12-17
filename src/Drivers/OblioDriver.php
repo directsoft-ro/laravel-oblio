@@ -180,6 +180,24 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
+    public function updateInvoice(Invoice|array $payload): DocumentData
+    {
+        return $this->updateDocument(DocumentType::Invoice, $payload);
+    }
+
+    #[Override]
+    public function updateProforma(Proforma|array $payload): DocumentData
+    {
+        return $this->updateDocument(DocumentType::Proforma, $payload);
+    }
+
+    #[Override]
+    public function updateNotice(Notice|array $payload): DocumentData
+    {
+        return $this->updateDocument(DocumentType::Notice, $payload);
+    }
+
+    #[Override]
     public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
     {
         return $this->document('GET', 'docs/'.$type->value, $seriesName, $number, $cif);
@@ -229,6 +247,18 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
+    public function listProformas(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection
+    {
+        return $this->listDocuments(DocumentType::Proforma, $filters, $cif);
+    }
+
+    #[Override]
+    public function listNotices(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection
+    {
+        return $this->listDocuments(DocumentType::Notice, $filters, $cif);
+    }
+
+    #[Override]
     public function sendEinvoice(string $seriesName, int|string $number, ?string $cif = null): EinvoiceStatusData
     {
         return EinvoiceStatusData::fromArray(
@@ -248,9 +278,20 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
-    public function webhooks(): Collection
+    public function webhooks(WebhookTopic|string|null $topic = null, ?string $cif = null): Collection
     {
-        return WebhookData::collect($this->send('GET', 'webhooks'));
+        $filters = array_filter([
+            'topic' => $topic instanceof WebhookTopic ? $topic->value : $topic,
+            'cif' => $cif,
+        ], fn (?string $value): bool => $value !== null && $value !== '');
+
+        return WebhookData::collect($this->send('GET', 'webhooks', $filters));
+    }
+
+    #[Override]
+    public function webhook(int|string $id): WebhookData
+    {
+        return WebhookData::fromArray($this->send('GET', 'webhooks/'.$id));
     }
 
     #[Override]
@@ -269,7 +310,7 @@ class OblioDriver implements OblioDriverInterface
     #[Override]
     public function deleteWebhook(int|string $id): WebhookData
     {
-        return WebhookData::fromArray($this->send('DELETE', 'webhooks/'.$id));
+        return WebhookData::fromArray($this->send('DELETE', 'webhooks/'.$id, asJson: false));
     }
 
     /**
@@ -353,6 +394,22 @@ class OblioDriver implements OblioDriverInterface
     }
 
     /**
+     * PUT the whole document as JSON. Oblio finds it by seriesName and number.
+     *
+     * @param  Arrayable<string, mixed>|array<string, mixed>  $payload
+     */
+    protected function updateDocument(DocumentType $type, Arrayable|array $payload): DocumentData
+    {
+        $payload = $payload instanceof Arrayable ? $payload->toArray() : $payload;
+        $payload['cif'] ??= $this->cif(null);
+
+        // The number identifies the document here; it is not a manual number for a new one.
+        unset($payload['disableAutoSeries']);
+
+        return DocumentData::fromArray($this->send('PUT', 'docs/'.$type->value, $payload));
+    }
+
+    /**
      * @param  InvoiceListFilter|array<string, mixed>  $filters
      * @return Collection<int, InvoiceData>
      */
@@ -373,7 +430,7 @@ class OblioDriver implements OblioDriverInterface
      */
     protected function document(string $method, string $path, string $seriesName, int|string $number, ?string $cif, array $extra = []): DocumentData
     {
-        return DocumentData::fromArray($this->send($method, $path, [...$this->documentKey($seriesName, $number, $cif), ...$extra]));
+        return DocumentData::fromArray($this->send($method, $path, [...$this->documentKey($seriesName, $number, $cif), ...$extra], asJson: false));
     }
 
     /**

@@ -20,6 +20,7 @@ interface Transport
 
     /**
      * Send a request and return the decoded Oblio envelope (status, statusMessage, data).
+     * GET sends the payload as a query string; other methods send JSON, or form data when $asJson is false.
      *
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>

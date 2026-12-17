@@ -124,3 +124,49 @@ it('lists tax receipts', function () {
         && $request['cif'] === 'RO123'
         && $request['issuedAfter'] === '2026-01-01');
 });
+
+it('updates a document as json, keeping seriesName and number', function (string $method, string $path) {
+    $document = Oblio::{$method}(['seriesName' => 'FCT', 'number' => '0008', 'client' => ['name' => 'Client SRL'], 'products' => [['name' => 'Servicii', 'price' => 120]]]);
+
+    expect($document->number)->toBe('0008');
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'PUT'
+        && $request->url() === "https://www.oblio.eu/api/docs/{$path}"
+        && $request->isJson()
+        && $request['cif'] === 'RO123'
+        && $request['seriesName'] === 'FCT'
+        && $request['number'] === '0008'
+        && $request['products'] === [['name' => 'Servicii', 'price' => 120]]);
+})->with([
+    ['updateInvoice', 'invoice'],
+    ['updateProforma', 'proforma'],
+    ['updateNotice', 'notice'],
+]);
+
+it('updates an invoice from a builder', function () {
+    Oblio::updateInvoice(new Invoice(
+        cif: 'RO123',
+        seriesName: 'FCT',
+        number: '0008',
+        client: new Client(name: 'Client SRL'),
+        products: [new Product(name: 'Servicii', price: 120)],
+    ));
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'PUT'
+        && $request->url() === 'https://www.oblio.eu/api/docs/invoice'
+        && $request->isJson()
+        && $request['number'] === '0008'
+        && ! isset($request['disableAutoSeries']));
+});
+
+it('lists proformas and notices', function (string $method, string $path) {
+    Oblio::{$method}(new InvoiceListFilter(issuedAfter: '2026-01-01'));
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && str_starts_with($request->url(), "https://www.oblio.eu/api/docs/{$path}/list?")
+        && $request['cif'] === 'RO123'
+        && $request['issuedAfter'] === '2026-01-01');
+})->with([
+    ['listProformas', 'proforma'],
+    ['listNotices', 'notice'],
+]);

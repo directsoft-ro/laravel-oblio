@@ -11,6 +11,7 @@
 - [1. Expune un endpoint](#1-expune-un-endpoint)
 - [2. Înregistrare: `POST /webhooks`](#2-înregistrare-post-webhooks)
 - [Listare: `GET /webhooks`](#listare-get-webhooks)
+- [Citire: `GET /webhooks/{id}`](#citire-get-webhooksid)
 - [Ștergere: `DELETE /webhooks/{id}`](#ștergere-delete-webhooksid)
 - [Artisan](#artisan)
 
@@ -133,8 +134,23 @@ $webhook->id;
 ## Listare: `GET /webhooks`
 
 ```php
-Oblio::webhooks()->each(fn ($w) => dump($w->id, $w->topic, $w->endpoint));
+use Oblio\Oblio\Enums\WebhookTopic;
+
+Oblio::webhooks()->each(fn ($w) => dump($w->id, $w->topic, $w->endpoint));   // toate firmele din cont
+
+Oblio::webhooks(WebhookTopic::InvoiceUpdate);              // doar un eveniment
+Oblio::webhooks(cif: 'RO12345678');                        // doar o firmă
 ```
+
+Fără `cif`, `webhooks()` **nu** folosește `OBLIO_CIF`: listează webhook-urile tuturor firmelor din cont. Filtrele `topic` și `cif` sunt folosite de SDK-ul PHP oficial Oblio, dar nu sunt descrise pe [oblio.eu/api](https://www.oblio.eu/api).
+
+## Citire: `GET /webhooks/{id}`
+
+```php
+$webhook = Oblio::webhook(7);   // WebhookData: id, cif, topic, endpoint
+```
+
+La fel ca filtrele de mai sus, endpoint-ul vine din SDK-ul PHP oficial Oblio, nu din documentația publică.
 
 ## Ștergere: `DELETE /webhooks/{id}`
 

@@ -16,7 +16,7 @@
 | [Instalare și configurare](installation.md) | `.env`, config, drivere, drivere proprii, reîncercări |
 | [Autentificare](authentication.md) | Tokenuri automate, `withCredentials()`, stocare personalizată a tokenului, `withTokenProvider()`, tokenuri manuale |
 | [Nomenclatoare](nomenclatures.md) | firme, cote TVA, clienți, produse, serii, limbi, gestiuni |
-| [Documente](documents.md) | facturi, proforme, avize: creare, citire, anulare, restaurare, ștergere, încasare, listare |
+| [Documente](documents.md) | facturi, proforme, avize: creare, citire, modificare, anulare, restaurare, ștergere, încasare, listare |
 | [e-Factura (SPV)](einvoice.md) | trimitere în SPV, statusuri, descărcarea arhivei |
 | [Webhooks](webhooks.md) | topicuri, verificare, comenzi Artisan |
 | [Erori și testare](errors-and-testing.md) | `OblioException`, limite de rată, `Oblio::fake()` |
@@ -86,13 +86,16 @@ Facades\Oblio | OblioInterface -> Oblio -> OblioManager -> OblioDriver (o metod�
 | `GET /nomenclature/management` | `Oblio::management()` | `Collection<ManagementData>` |
 | `POST /docs/{invoice,proforma,notice}` | `createInvoice()`, `createProforma()`, `createNotice()` | `DocumentData` |
 | `GET /docs/{type}` | `getDocument()` | `DocumentData` |
+| `PUT /docs/{invoice,proforma,notice}` | `updateInvoice()`, `updateProforma()`, `updateNotice()` | `DocumentData` |
 | `PUT /docs/{type}/cancel` | `cancelDocument()` | `DocumentData` |
 | `PUT /docs/{type}/restore` | `restoreDocument()` | `DocumentData` |
 | `DELETE /docs/{type}` | `deleteDocument()` | `DocumentData` |
 | `PUT /docs/invoice/collect` | `collectInvoice()` | `DocumentData` |
 | `GET /docs/invoice/list` | `listInvoices()` | `Collection<InvoiceData>` |
+| `GET /docs/{proforma,notice}/list` | `listProformas()`, `listNotices()` | `Collection<InvoiceData>` |
 | `POST /docs/einvoice` | `sendEinvoice()` | `EinvoiceStatusData` |
 | `GET /docs/einvoice` | `downloadEinvoice()` | `string` (arhivă) |
 | `POST /webhooks` | `createWebhook()` | `WebhookData` |
 | `GET /webhooks` | `webhooks()` | `Collection<WebhookData>` |
+| `GET /webhooks/{id}` | `webhook()` | `WebhookData` |
 | `DELETE /webhooks/{id}` | `deleteWebhook()` | `WebhookData` |

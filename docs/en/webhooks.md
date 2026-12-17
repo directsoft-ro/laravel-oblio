@@ -11,6 +11,7 @@
 - [1. Expose an endpoint](#1-expose-an-endpoint)
 - [2. Register: `POST /webhooks`](#2-register-post-webhooks)
 - [List: `GET /webhooks`](#list-get-webhooks)
+- [Read one: `GET /webhooks/{id}`](#read-one-get-webhooksid)
 - [Delete: `DELETE /webhooks/{id}`](#delete-delete-webhooksid)
 - [Artisan](#artisan)
 
@@ -133,8 +134,23 @@ $webhook->id;
 ## List: `GET /webhooks`
 
 ```php
-Oblio::webhooks()->each(fn ($w) => dump($w->id, $w->topic, $w->endpoint));
+use Oblio\Oblio\Enums\WebhookTopic;
+
+Oblio::webhooks()->each(fn ($w) => dump($w->id, $w->topic, $w->endpoint));   // every company on the account
+
+Oblio::webhooks(WebhookTopic::InvoiceUpdate);              // only one topic
+Oblio::webhooks(cif: 'RO12345678');                        // only one company
 ```
+
+Without a `cif`, `webhooks()` does **not** fall back to `OBLIO_CIF`: it lists the webhooks of every company on the account. The `topic` and `cif` filters are used by Oblio's official PHP SDK but are not described on [oblio.eu/api](https://www.oblio.eu/api).
+
+## Read one: `GET /webhooks/{id}`
+
+```php
+$webhook = Oblio::webhook(7);   // WebhookData: id, cif, topic, endpoint
+```
+
+Like the filters above, this endpoint comes from Oblio's official PHP SDK, not from the public documentation.
 
 ## Delete: `DELETE /webhooks/{id}`
 

@@ -20,7 +20,8 @@ use Throwable;
  * Sends requests to the Oblio REST API with Laravel's HTTP client.
  *
  * GET requests send the payload as a query string, POST requests as JSON
- * (or form data when $asJson is false) and PUT/DELETE requests as form data.
+ * (or form data when $asJson is false). PUT/DELETE requests follow $asJson too:
+ * documents are edited with JSON, cancel/restore/delete/collect use form data.
  */
 class HttpTransport implements Transport
 {
@@ -47,7 +48,9 @@ class HttpTransport implements Transport
         $response = $this->attempt(fn (): Response => match ($method) {
             'GET' => $request->get($path, $payload),
             'POST' => $asJson ? $request->asJson()->post($path, $payload) : $request->asForm()->post($path, $payload),
-            default => $request->asForm()->send($method, $path, ['form_params' => $payload]),
+            default => $asJson
+                ? $request->asJson()->send($method, $path, ['json' => $payload])
+                : $request->asForm()->send($method, $path, ['form_params' => $payload]),
         });
 
         return $this->decode($response);

@@ -35,6 +35,37 @@ it('creates, lists and deletes webhooks', function () use ($webhook) {
         && $request->url() === 'https://www.oblio.eu/api/webhooks/7');
 });
 
+it('filters webhooks by topic and cif', function () use ($webhook) {
+    $this->withCachedToken();
+    Http::fake(['www.oblio.eu/api/webhooks*' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => [$webhook]])]);
+
+    expect(Oblio::webhooks(WebhookTopic::InvoiceUpdate, 'RO999'))->toHaveCount(1);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && $request->url() === 'https://www.oblio.eu/api/webhooks?topic=Invoice%2FUpdate&cif=RO999');
+});
+
+it('lists every webhook without filters, ignoring the default cif', function () use ($webhook) {
+    $this->withCachedToken();
+    Http::fake(['www.oblio.eu/api/webhooks*' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => [$webhook]])]);
+
+    Oblio::webhooks();
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://www.oblio.eu/api/webhooks');
+});
+
+it('reads one webhook', function () use ($webhook) {
+    $this->withCachedToken();
+    Http::fake(['www.oblio.eu/api/webhooks/7' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => $webhook])]);
+
+    $read = Oblio::webhook(7);
+
+    expect($read->id)->toBe(7)->and($read->topic)->toBe('Invoice/Update');
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'GET'
+        && $request->url() === 'https://www.oblio.eu/api/webhooks/7');
+});
+
 it('lists webhooks from the console', function () use ($webhook) {
     $this->fakeOblioWithToken(['www.oblio.eu/api/webhooks' => Http::response(['status' => 200, 'statusMessage' => 'Success', 'data' => [$webhook]])]);
 

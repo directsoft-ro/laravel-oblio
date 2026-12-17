@@ -24,11 +24,13 @@
   - [Tax receipt](#tax-receipt)
   - [DTO reference](#dto-reference)
 - [Reading a document: `GET /docs/{type}`](#reading-a-document-get-docstype)
+- [Editing a document: `PUT /docs/{type}`](#editing-a-document-put-docstype)
 - [Cancel and restore: `PUT /docs/{type}/cancel|restore`](#cancel-and-restore-put-docstypecancelrestore)
 - [Delete: `DELETE /docs/{type}`](#delete-delete-docstype)
 - [Collecting payment: `PUT /docs/invoice/collect`](#collecting-payment-put-docsinvoicecollect)
 - [Listing invoices: `GET /docs/invoice/list`](#listing-invoices-get-docsinvoicelist)
 - [Listing tax receipts: `GET /docs/tax_receipt/list`](#listing-tax-receipts-get-docstax_receiptlist)
+- [Listing proformas and notices: `GET /docs/{proforma,notice}/list`](#listing-proformas-and-notices-get-docsproformanoticelist)
 
 ## Creating documents
 
@@ -404,6 +406,26 @@ foreach ($doc->collects as $collect) {   // Collection<int, CollectData>
 
 `DocumentType` is `Invoice`, `Proforma`, `Notice` or `TaxReceipt`. The same applies to cancel, restore and delete.
 
+## Editing a document: `PUT /docs/{type}`
+
+`updateInvoice()`, `updateProforma()` and `updateNotice()` replace an existing document with the payload you send. Oblio finds it by **`seriesName` and `number`**, so both are required. Send the whole document (client, products, dates), not only the fields that changed. The payload is sent as JSON and takes the same DTOs as creation:
+
+```php
+$doc = Oblio::updateInvoice(new Invoice(
+    cif: 'RO12345678',
+    seriesName: 'FCT',
+    number: '0051',                       // the document to edit
+    client: new Client(name: 'Client SRL', cif: 'RO37311090'),
+    products: [new Product(name: 'Consultanta', price: 600, vatName: 'Normala', vatPercentage: 19)],
+));
+
+Oblio::updateProforma(['seriesName' => 'PR', 'number' => '0008', 'client' => [...], 'products' => [...]]);
+```
+
+Here `number` identifies the document, so `disableAutoSeries` is not sent. The `cif` defaults to `OBLIO_CIF`.
+
+This endpoint is used by Oblio's official PHP SDK ([OblioSoftware/OblioApi](https://github.com/OblioSoftware/OblioApi)) but is not described on [oblio.eu/api](https://www.oblio.eu/api). What can still be edited (for example after the invoice was sent to SPV) is decided by Oblio. Every successful edit triggers the matching `{Type}/Update` [webhook](webhooks.md#events).
+
 ## Cancel and restore: `PUT /docs/{type}/cancel|restore`
 
 ```php
@@ -483,3 +505,14 @@ Takes the same filters as invoices and returns the same `InvoiceData`:
 ```php
 $receipts = Oblio::listTaxReceipts(new InvoiceListFilter(issuedAfter: '2026-01-01', withCollects: true));
 ```
+
+## Listing proformas and notices: `GET /docs/{proforma,notice}/list`
+
+`listProformas()` and `listNotices()` take the same `InvoiceListFilter` (or array) and return `Collection<int, InvoiceData>`:
+
+```php
+$proformas = Oblio::listProformas(new InvoiceListFilter(issuedAfter: '2026-01-01', canceled: false));
+$notices = Oblio::listNotices(new InvoiceListFilter(client: ['cif' => 'RO37311090']));
+```
+
+The public documentation describes only the invoice list. Oblio's official PHP SDK lists proformas and notices through the same endpoint, so expect the same fields; anything specific to these documents is in `->raw`.

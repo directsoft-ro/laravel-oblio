@@ -158,6 +158,24 @@ class Oblio implements OblioInterface
     }
 
     #[Override]
+    public function updateInvoice(Invoice|array $payload): DocumentData
+    {
+        return $this->driver()->updateInvoice($payload);
+    }
+
+    #[Override]
+    public function updateProforma(Proforma|array $payload): DocumentData
+    {
+        return $this->driver()->updateProforma($payload);
+    }
+
+    #[Override]
+    public function updateNotice(Notice|array $payload): DocumentData
+    {
+        return $this->driver()->updateNotice($payload);
+    }
+
+    #[Override]
     public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
     {
         return $this->driver()->getDocument($type, $seriesName, $number, $cif);
@@ -200,6 +218,18 @@ class Oblio implements OblioInterface
     }
 
     #[Override]
+    public function listProformas(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection
+    {
+        return $this->driver()->listProformas($filters, $cif);
+    }
+
+    #[Override]
+    public function listNotices(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection
+    {
+        return $this->driver()->listNotices($filters, $cif);
+    }
+
+    #[Override]
     public function sendEinvoice(string $seriesName, int|string $number, ?string $cif = null): EinvoiceStatusData
     {
         return $this->driver()->sendEinvoice($seriesName, $number, $cif);
@@ -212,9 +242,15 @@ class Oblio implements OblioInterface
     }
 
     #[Override]
-    public function webhooks(): Collection
+    public function webhooks(WebhookTopic|string|null $topic = null, ?string $cif = null): Collection
     {
-        return $this->driver()->webhooks();
+        return $this->driver()->webhooks($topic, $cif);
+    }
+
+    #[Override]
+    public function webhook(int|string $id): WebhookData
+    {
+        return $this->driver()->webhook($id);
     }
 
     #[Override]

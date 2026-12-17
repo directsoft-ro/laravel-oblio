@@ -24,11 +24,13 @@
   - [Bon fiscal](#bon-fiscal)
   - [Referință DTO](#referință-dto)
 - [Citirea unui document: `GET /docs/{type}`](#citirea-unui-document-get-docstype)
+- [Modificarea unui document: `PUT /docs/{type}`](#modificarea-unui-document-put-docstype)
 - [Anulare și restaurare: `PUT /docs/{type}/cancel|restore`](#anulare-și-restaurare-put-docstypecancelrestore)
 - [Ștergere: `DELETE /docs/{type}`](#ștergere-delete-docstype)
 - [Încasare: `PUT /docs/invoice/collect`](#încasare-put-docsinvoicecollect)
 - [Listarea facturilor: `GET /docs/invoice/list`](#listarea-facturilor-get-docsinvoicelist)
 - [Listarea bonurilor fiscale: `GET /docs/tax_receipt/list`](#listarea-bonurilor-fiscale-get-docstax_receiptlist)
+- [Listarea proformelor și avizelor: `GET /docs/{proforma,notice}/list`](#listarea-proformelor-și-avizelor-get-docsproformanoticelist)
 
 ## Crearea documentelor
 
@@ -404,6 +406,26 @@ foreach ($doc->collects as $collect) {   // Collection<int, CollectData>
 
 `DocumentType` este `Invoice`, `Proforma`, `Notice` sau `TaxReceipt`. La fel pentru anulare, restaurare și ștergere.
 
+## Modificarea unui document: `PUT /docs/{type}`
+
+`updateInvoice()`, `updateProforma()` și `updateNotice()` înlocuiesc un document existent cu payload-ul trimis. Oblio îl găsește după **`seriesName` și `number`**, deci ambele sunt obligatorii. Trimite documentul complet (client, produse, date), nu doar câmpurile modificate. Payload-ul se trimite ca JSON și primește aceleași DTO-uri ca la creare:
+
+```php
+$doc = Oblio::updateInvoice(new Invoice(
+    cif: 'RO12345678',
+    seriesName: 'FCT',
+    number: '0051',                       // documentul de modificat
+    client: new Client(name: 'Client SRL', cif: 'RO37311090'),
+    products: [new Product(name: 'Consultanta', price: 600, vatName: 'Normala', vatPercentage: 19)],
+));
+
+Oblio::updateProforma(['seriesName' => 'PR', 'number' => '0008', 'client' => [...], 'products' => [...]]);
+```
+
+Aici `number` identifică documentul, deci `disableAutoSeries` nu se trimite. `cif` este implicit `OBLIO_CIF`.
+
+Endpoint-ul este folosit de SDK-ul PHP oficial Oblio ([OblioSoftware/OblioApi](https://github.com/OblioSoftware/OblioApi)), dar nu este descris pe [oblio.eu/api](https://www.oblio.eu/api). Ce se mai poate modifica (de exemplu după trimiterea facturii în SPV) decide Oblio. Fiecare modificare reușită declanșează [webhook-ul](webhooks.md#evenimente) `{Type}/Update` corespunzător.
+
 ## Anulare și restaurare: `PUT /docs/{type}/cancel|restore`
 
 ```php
@@ -483,3 +505,14 @@ Primește aceleași filtre ca facturile și returnează tot `InvoiceData`:
 ```php
 $receipts = Oblio::listTaxReceipts(new InvoiceListFilter(issuedAfter: '2026-01-01', withCollects: true));
 ```
+
+## Listarea proformelor și avizelor: `GET /docs/{proforma,notice}/list`
+
+`listProformas()` și `listNotices()` primesc același `InvoiceListFilter` (sau array) și returnează `Collection<int, InvoiceData>`:
+
+```php
+$proformas = Oblio::listProformas(new InvoiceListFilter(issuedAfter: '2026-01-01', canceled: false));
+$notices = Oblio::listNotices(new InvoiceListFilter(client: ['cif' => 'RO37311090']));
+```
+
+Documentația publică descrie doar listarea facturilor. SDK-ul PHP oficial Oblio listează proformele și avizele prin același endpoint, deci câmpurile sunt aceleași; ce este specific acestor documente găsești în `->raw`.

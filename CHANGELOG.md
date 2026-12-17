@@ -3,10 +3,15 @@
 ## [Unreleased](https://github.com/directsoft/laravel-oblio/compare/v0.2.0...1.x)
 
 ### Added
+- `updateInvoice()`, `updateProforma()` and `updateNotice()` edit an existing document (`PUT /docs/{type}`, sent as JSON), found by the `seriesName` and `number` in the payload.
+- `listProformas()` and `listNotices()`, with the same `InvoiceListFilter` as `listInvoices()`.
+- `webhook($id)` reads one webhook (`GET /webhooks/{id}`), and `webhooks()` takes optional `topic` and `cif` filters.
 - `Oblio\Oblio\OblioInterface` contract, the injectable equivalent of the `Oblio` facade. It is bound to the same singleton, and `Oblio::fake()` applies to injected instances. `Oblio\Oblio\Oblio` implements every API method explicitly instead of only through `__call`. The API methods are declared once in `OblioApiInterface`, which `OblioInterface` and `OblioDriverInterface` extend.
 - `OblioTokenMissingException`, `OblioBaseUriMissingException` and `OblioInvalidClientIdException`. They replace the plain `UnexpectedValueException` thrown for a missing token, an empty base URI and a client id that is not an e-mail, so every package exception now implements `OblioThrowable`. They extend `UnexpectedValueException`, so existing catches keep working.
 
 ### Changed
+- `OblioApiInterface::webhooks()` now has the optional parameters `$topic` and `$cif`. Custom implementations of the interface must add them.
+- `HttpTransport::send()` honours `$asJson` for PUT and DELETE too. The driver sends cancel, restore, delete, collect and webhook deletion with `asJson: false`, so those requests are unchanged; custom transports receive the flag accordingly.
 - The `oblio:webhooks*` commands depend on `OblioInterface` instead of the concrete `Oblio` class.
 - `HttpTransport` receives Laravel's HTTP client `Factory` through its constructor instead of calling the `Http` facade, and the manager resolves it from the container. Code that builds `HttpTransport` by hand must pass the factory.
 - `Facades\Oblio::fake()` resolves its dependencies from the facade application instead of the global `app()` / `config()` helpers.

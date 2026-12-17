@@ -90,6 +90,27 @@ interface OblioApiInterface
      */
     public function createTaxReceipt(TaxReceipt|array $payload): DocumentData;
 
+    /**
+     * Edit an existing invoice, found by the seriesName and number in the payload.
+     *
+     * @param  Invoice|array<string, mixed>  $payload
+     */
+    public function updateInvoice(Invoice|array $payload): DocumentData;
+
+    /**
+     * Edit an existing proforma, found by the seriesName and number in the payload.
+     *
+     * @param  Proforma|array<string, mixed>  $payload
+     */
+    public function updateProforma(Proforma|array $payload): DocumentData;
+
+    /**
+     * Edit an existing notice, found by the seriesName and number in the payload.
+     *
+     * @param  Notice|array<string, mixed>  $payload
+     */
+    public function updateNotice(Notice|array $payload): DocumentData;
+
     public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
 
     public function cancelDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
@@ -115,6 +136,18 @@ interface OblioApiInterface
      */
     public function listTaxReceipts(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection;
 
+    /**
+     * @param  InvoiceListFilter|array<string, mixed>  $filters
+     * @return Collection<int, InvoiceData>
+     */
+    public function listProformas(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection;
+
+    /**
+     * @param  InvoiceListFilter|array<string, mixed>  $filters
+     * @return Collection<int, InvoiceData>
+     */
+    public function listNotices(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection;
+
     public function sendEinvoice(string $seriesName, int|string $number, ?string $cif = null): EinvoiceStatusData;
 
     /**
@@ -123,9 +156,14 @@ interface OblioApiInterface
     public function downloadEinvoice(string $seriesName, int|string $number, ?string $cif = null): string;
 
     /**
+     * List the registered webhooks, optionally only those of a topic and/or a company.
+     * Without a CIF, the webhooks of every company on the account are listed.
+     *
      * @return Collection<int, WebhookData>
      */
-    public function webhooks(): Collection;
+    public function webhooks(WebhookTopic|string|null $topic = null, ?string $cif = null): Collection;
+
+    public function webhook(int|string $id): WebhookData;
 
     public function createWebhook(WebhookTopic|string $topic, string $endpoint, ?string $apiKey = null, ?string $cif = null): WebhookData;
 

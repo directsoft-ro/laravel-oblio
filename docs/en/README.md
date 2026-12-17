@@ -13,8 +13,8 @@
 
 | Guide | Covers |
 |---|---|
-| [Installation and configuration](installation.md) | `.env`, config, drivers, retries |
-| [Authentication](authentication.md) | Automatic tokens, `withCredentials()`, custom token store, manual tokens |
+| [Installation and configuration](installation.md) | `.env`, config, drivers, custom drivers, retries |
+| [Authentication](authentication.md) | Automatic tokens, `withCredentials()`, custom token store, `withTokenProvider()`, manual tokens |
 | [Nomenclatures](nomenclatures.md) | companies, VAT rates, clients, products, series, languages, management |
 | [Documents](documents.md) | invoices, proformas, notices: create, get, cancel, restore, delete, collect, list |
 | [e-Factura (SPV)](einvoice.md) | sending to SPV, statuses, downloading the archive |

@@ -13,8 +13,8 @@
 
 | Ghid | Conținut |
 |---|---|
-| [Instalare și configurare](installation.md) | `.env`, config, drivere, reîncercări |
-| [Autentificare](authentication.md) | Tokenuri automate, `withCredentials()`, stocare personalizată a tokenului, tokenuri manuale |
+| [Instalare și configurare](installation.md) | `.env`, config, drivere, drivere proprii, reîncercări |
+| [Autentificare](authentication.md) | Tokenuri automate, `withCredentials()`, stocare personalizată a tokenului, `withTokenProvider()`, tokenuri manuale |
 | [Nomenclatoare](nomenclatures.md) | firme, cote TVA, clienți, produse, serii, limbi, gestiuni |
 | [Documente](documents.md) | facturi, proforme, avize: creare, citire, anulare, restaurare, ștergere, încasare, listare |
 | [e-Factura (SPV)](einvoice.md) | trimitere în SPV, statusuri, descărcarea arhivei |

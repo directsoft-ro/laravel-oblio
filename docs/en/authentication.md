@@ -10,6 +10,7 @@
   - [Why the token is cached](#why-the-token-is-cached)
 - [Multiple accounts: `withCredentials()`](#multiple-accounts-withcredentials)
 - [Custom token storage](#custom-token-storage)
+- [Custom token provider: `withTokenProvider()`](#custom-token-provider-withtokenprovider)
 - [Manual tokens](#manual-tokens)
 - [Without credentials or token](#without-credentials-or-token)
 - [Testing](#testing)
@@ -95,6 +96,8 @@ $oblio->series($tenant->cif);
 
 If the application uses a single account, stick with [automatic tokens](#automatic-tokens-recommended).
 
+In queue workers, the package forgets the drivers it has resolved before every job (on the worker's `Looping` event), so each job starts from a fresh driver built from the current configuration and nothing leaks from one job to the next.
+
 ## Custom token storage
 
 Bind your own `Oblio\Oblio\Auth\TokenStore` to keep tokens somewhere other than the cache:
@@ -155,6 +158,39 @@ After a 401, the token is refreshed under the same lock. If another process has 
 - You want to **share the token with other applications** or services (even in another language) that use the same Oblio account.
 
 If the Laravel cache is enough, you do not need your own `TokenStore`.
+
+## Custom token provider: `withTokenProvider()`
+
+A `TokenProvider` decides how a driver gets its token: it reads it from a `TokenStore`, and when it is missing or expired, it calls a closure that returns a new `AccessToken`, under a lock when the store supports one. `withCredentials()` is built on it. `withTokenProvider()` returns a **new** instance with your provider; the shared one is not changed.
+
+```php
+use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Auth\TokenProvider;
+use Oblio\Oblio\Auth\TokenStore;
+use Oblio\Oblio\Data\Responses\AccessToken;
+
+$provider = new TokenProvider(
+    store: app(TokenStore::class),
+    key: TokenProvider::key('me@firma.ro'),     // cache key, the e-mail is hashed
+    authorize: fn (): AccessToken => AccessToken::fromArray(
+        Http::get('https://tokens.internal/oblio')->throw()->json(),
+    ),
+    leeway: 60,                                 // renew 60 seconds before expiry
+);
+
+$oblio = Oblio::withTokenProvider($provider);
+$oblio->series();
+```
+
+`Oblio::withTokenProvider(null)` returns an instance without automatic tokens. An explicit token set with [`withToken()`](#manual-tokens) still wins over the provider.
+
+### When to use it
+
+- Tokens are issued by **another service** (a central token broker, a secret manager) and the application must never see the Oblio secret.
+- You need a **different cache key** or leeway for a group of calls than the default ones.
+- You build drivers yourself (for example a [custom driver](installation.md#custom-driver)) and want them to get automatic tokens: `app(OblioManager::class)->tokenProvider($driver, $clientId, $clientSecret)` builds the same provider the `oblio` driver uses.
+
+For a second Oblio account, [`withCredentials()`](#multiple-accounts-withcredentials) is simpler.
 
 ## Manual tokens
 

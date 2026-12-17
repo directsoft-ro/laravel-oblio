@@ -8,6 +8,7 @@
 
 - [Variabile de mediu](#variabile-de-mediu)
 - [Drivere](#drivere)
+  - [Driver propriu](#driver-propriu)
 - [CIF implicit](#cif-implicit)
 - [Reîncercări și limite de rată](#reîncercări-și-limite-de-rată)
 
@@ -19,7 +20,8 @@ php artisan vendor:publish --tag="oblio-config"   # opțional, creează config/o
 ## Variabile de mediu
 
 ```dotenv
-OBLIO_DRIVER=oblio                 # oblio | log | null
+OBLIO_DRIVER=oblio                 # oblio | log | null | un driver propriu
+OBLIO_BASE_URI=https://www.oblio.eu/api   # implicit, rar se schimbă
 OBLIO_CLIENT_ID=you@example.com    # e-mailul cu care te autentifici în Oblio
 OBLIO_CLIENT_SECRET=xxxxxxxx       # Oblio > Setari > Date Cont (se schimbă la resetarea parolei)
 OBLIO_CIF=RO12345678               # firma implicită pentru orice apel fără CIF explicit
@@ -44,6 +46,26 @@ Oblio::driver('log')->series();   // folosește un anumit driver o singură dat�
 ```
 
 Toate driverele sunt aceeași clasă `OblioDriver` și diferă doar prin transport (`HttpTransport`, `LogTransport` sau `NullTransport`). Validarea datelor (credențiale, câmpuri obligatorii) funcționează identic peste tot. Singurele diferențe: `log` și `null` nu trimit nimic și acceptă lipsa CIF-ului.
+
+### Driver propriu
+
+`OblioManager` este un `Manager` Laravel, deci poți înregistra drivere proprii cu `extend()`. Callback-ul primește containerul și întoarce un `OblioDriverInterface`, de obicei un `OblioDriver` cu un transport propriu (`Oblio\Oblio\Transport\Transport`: `authorize()`, `send()`, `download()`):
+
+```php
+use Illuminate\Contracts\Config\Repository;
+use Oblio\Oblio\Drivers\OblioDriver;
+use Oblio\Oblio\OblioManager;
+use Oblio\Oblio\Transport\HttpTransport;
+
+// AppServiceProvider::boot()
+$this->app->make(OblioManager::class)->extend('audit', function ($app) {
+    return new OblioDriver(new AuditTransport($app->make(HttpTransport::class)), $app->make(Repository::class));
+});
+```
+
+Îl alegi cu `OBLIO_DRIVER=audit` sau o singură dată cu `Oblio::driver('audit')`. Un driver propriu nu primește singur tokenuri automate: învelește-l cu [`withTokenProvider()`](authentication.md#furnizor-de-token-propriu-withtokenprovider), folosind `$manager->tokenProvider($driver, $clientId, $clientSecret)`.
+
+Metodele care există doar în clasa driverului tău sunt transmise de facade și de `OblioInterface` către driverul curent, deci `Oblio::metodaMea()` funcționează fără să treci prin `Oblio::driver()`.
 
 ## CIF implicit
 

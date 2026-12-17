@@ -10,6 +10,7 @@
   - [De ce păstrăm tokenul în cache](#de-ce-păstrăm-tokenul-în-cache)
 - [Mai multe conturi: `withCredentials()`](#mai-multe-conturi-withcredentials)
 - [Stocare personalizată a tokenului](#stocare-personalizată-a-tokenului)
+- [Furnizor de token propriu: `withTokenProvider()`](#furnizor-de-token-propriu-withtokenprovider)
 - [Tokenuri manuale](#tokenuri-manuale)
 - [Fără credențiale sau token](#fără-credențiale-sau-token)
 - [Testare](#testare)
@@ -95,6 +96,8 @@ $oblio->series($tenant->cif);
 
 Dacă aplicația folosește un singur cont, rămâi la [tokenurile automate](#tokenuri-automate-recomandat).
 
+În workerii de coadă, pachetul uită driverele deja create înainte de fiecare job (la evenimentul `Looping` al workerului), astfel încât fiecare job pornește cu un driver nou, construit din configurația curentă, și nimic nu trece de la un job la altul.
+
 ## Stocare personalizată a tokenului
 
 Leagă propria implementare `Oblio\Oblio\Auth\TokenStore` ca să păstrezi tokenurile în altă parte decât în cache:
@@ -155,6 +158,39 @@ După un 401, tokenul se reîmprospătează sub același lock. Dacă alt proces 
 - Vrei să **partajezi tokenul cu alte aplicații** sau servicii (chiar scrise în alt limbaj) care folosesc același cont Oblio.
 
 Dacă cache-ul Laravel îți ajunge, nu ai nevoie de un `TokenStore` propriu.
+
+## Furnizor de token propriu: `withTokenProvider()`
+
+Un `TokenProvider` decide de unde își ia driverul tokenul: îl citește dintr-un `TokenStore`, iar când lipsește sau a expirat, apelează un closure care întoarce un `AccessToken` nou, sub lock când store-ul permite. `withCredentials()` este construit pe el. `withTokenProvider()` întoarce o instanță **nouă** cu furnizorul tău; instanța partajată nu se schimbă.
+
+```php
+use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Auth\TokenProvider;
+use Oblio\Oblio\Auth\TokenStore;
+use Oblio\Oblio\Data\Responses\AccessToken;
+
+$provider = new TokenProvider(
+    store: app(TokenStore::class),
+    key: TokenProvider::key('me@firma.ro'),     // cheia din cache, e-mailul este hash-uit
+    authorize: fn (): AccessToken => AccessToken::fromArray(
+        Http::get('https://tokens.internal/oblio')->throw()->json(),
+    ),
+    leeway: 60,                                 // reînnoiește cu 60 de secunde înainte de expirare
+);
+
+$oblio = Oblio::withTokenProvider($provider);
+$oblio->series();
+```
+
+`Oblio::withTokenProvider(null)` întoarce o instanță fără tokenuri automate. Un token explicit setat cu [`withToken()`](#tokenuri-manuale) are în continuare prioritate față de furnizor.
+
+### Când folosești această abordare
+
+- Tokenurile sunt emise de **alt serviciu** (un broker central de tokenuri, un secret manager), iar aplicația nu trebuie să vadă niciodată secretul Oblio.
+- Ai nevoie de o **altă cheie de cache** sau de alt leeway pentru un grup de apeluri decât cele implicite.
+- Construiești singur drivere (de exemplu un [driver propriu](installation.md#driver-propriu)) și vrei să primească tokenuri automate: `app(OblioManager::class)->tokenProvider($driver, $clientId, $clientSecret)` construiește același furnizor pe care îl folosește driverul `oblio`.
+
+Pentru un al doilea cont Oblio, [`withCredentials()`](#mai-multe-conturi-withcredentials) este mai simplu.
 
 ## Tokenuri manuale
 

@@ -8,6 +8,7 @@
 
 - [Environment](#environment)
 - [Drivers](#drivers)
+  - [Custom driver](#custom-driver)
 - [Default CIF](#default-cif)
 - [Retries and rate limits](#retries-and-rate-limits)
 
@@ -19,7 +20,8 @@ php artisan vendor:publish --tag="oblio-config"   # optional, creates config/obl
 ## Environment
 
 ```dotenv
-OBLIO_DRIVER=oblio                 # oblio | log | null
+OBLIO_DRIVER=oblio                 # oblio | log | null | a custom driver
+OBLIO_BASE_URI=https://www.oblio.eu/api   # default, rarely changed
 OBLIO_CLIENT_ID=you@example.com    # the e-mail you log into Oblio with
 OBLIO_CLIENT_SECRET=xxxxxxxx       # Oblio > Setari > Date Cont (changes when the password is reset)
 OBLIO_CIF=RO12345678               # default company for every call without an explicit CIF
@@ -44,6 +46,26 @@ Oblio::driver('log')->series();   // use a specific driver once
 ```
 
 Every driver is the same `OblioDriver` class, differing only in its transport (`HttpTransport`, `LogTransport` or `NullTransport`). Input validation (credentials, required fields) behaves identically everywhere. The only differences are that `log` and `null` send nothing and accept a missing CIF.
+
+### Custom driver
+
+`OblioManager` is a Laravel `Manager`, so you can register your own drivers with `extend()`. The callback receives the container and returns an `OblioDriverInterface`, usually an `OblioDriver` with a transport of your own (`Oblio\Oblio\Transport\Transport`: `authorize()`, `send()`, `download()`):
+
+```php
+use Illuminate\Contracts\Config\Repository;
+use Oblio\Oblio\Drivers\OblioDriver;
+use Oblio\Oblio\OblioManager;
+use Oblio\Oblio\Transport\HttpTransport;
+
+// AppServiceProvider::boot()
+$this->app->make(OblioManager::class)->extend('audit', function ($app) {
+    return new OblioDriver(new AuditTransport($app->make(HttpTransport::class)), $app->make(Repository::class));
+});
+```
+
+Select it with `OBLIO_DRIVER=audit` or once with `Oblio::driver('audit')`. A custom driver gets no automatic tokens by itself: wrap it with [`withTokenProvider()`](authentication.md#custom-token-provider-withtokenprovider), using `$manager->tokenProvider($driver, $clientId, $clientSecret)`.
+
+Methods that exist only on your driver class are forwarded by the facade and by `OblioInterface` to the current driver, so `Oblio::myExtraMethod()` works without going through `Oblio::driver()`.
 
 ## Default CIF
 

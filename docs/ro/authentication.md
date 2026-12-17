@@ -24,6 +24,27 @@ Oblio::series();      // POST authorize/token, apoi GET nomenclature/series
 Oblio::vatRates();    // refolosește tokenul din cache
 ```
 
+### De ce păstrăm tokenul în cache
+
+Un token este valabil o oră. Fără cache, fiecare apel API ar fi precedat de un `POST authorize/token`, adică dublul cererilor și al latenței, pentru un token care era încă valid.
+
+- **Performanță:** un singur round-trip pentru autorizare pe oră, nu unul la fiecare apel.
+- **Mai puține cereri către Oblio:** nu consumi inutil limitele de rată ale API-ului cu cereri de token.
+- **Un token pentru toată aplicația:** cache-ul este comun pentru requesturi HTTP, workeri de coadă, comenzi și, cu un store partajat (redis, database), pentru toate serverele.
+- **Fără erori la expirare:** tokenul se reînnoiește cu `leeway` secunde înainte să expire, iar un 401 neașteptat este tratat automat.
+- **Fără „thundering herd”:** lock-urile fac ca, la expirare, un singur proces să ceară tokenul nou, iar restul să-l refolosească.
+- **Separarea responsabilităților:** codul tău nu se ocupă de tokenuri, secretul stă doar în `.env`, iar cheia de cache nu expune e-mailul.
+
+Este practica recomandată de OAuth 2 pentru client credentials: tokenul se refolosește până la expirare, nu se cere unul nou la fiecare apel.
+
+### Când folosești această abordare
+
+- Aplicația lucrează cu **un singur cont Oblio**: magazin online, ERP sau CRM intern, aplicație pentru propria firmă.
+- Emiți documente din joburi de coadă, comenzi programate sau webhook-uri.
+- Nu ai cerințe speciale despre unde se păstrează tokenul.
+
+Este varianta implicită și potrivită pentru majoritatea proiectelor.
+
 - Tokenurile sunt păstrate în cache-ul Laravel, separat pentru fiecare client id. Cheia de cache conține un hash SHA-256 al e-mailului, niciodată e-mailul în sine.
 - Când store-ul de cache suportă lock-uri (redis, database, memcached, file, array), procesele concurente așteaptă o singură cerere de token.
 - Un token respins cu **401** este eliminat, se cere unul nou și apelul se reîncearcă **o singură dată**. Un al doilea 401 aruncă `OblioException`.
@@ -53,6 +74,16 @@ $oblio = Oblio::withCredentials($tenant->oblio_email, $tenant->oblio_secret);
 $oblio->createInvoice($invoice);
 $oblio->series($tenant->cif);
 ```
+
+### Când folosești această abordare
+
+- **Aplicații SaaS / multi-tenant**, în care fiecare client își emite facturile pe propriul cont Oblio.
+- **Firme de contabilitate** care gestionează mai multe firme, fiecare cu alt cont Oblio.
+- **Grupuri de firme** cu mai multe persoane juridice, fiecare cu cont separat.
+- Credențialele sunt păstrate **în baza de date** (criptate, de ex. cu cast-ul `encrypted`), nu în `.env`.
+- **Joburi de coadă** care primesc tenantul ca parametru: fiecare job își creează driverul, fără să afecteze alte joburi din același worker.
+
+Dacă aplicația folosește un singur cont, rămâi la [tokenurile automate](#tokenuri-automate-recomandat).
 
 ## Stocare personalizată a tokenului
 
@@ -106,6 +137,15 @@ class DatabaseTokenStore implements LocksTokens, TokenStore
 
 După un 401, tokenul se reîmprospătează sub același lock. Dacă alt proces a salvat deja un alt token valid, acela este refolosit.
 
+### Când folosești această abordare
+
+- Nu ai un cache **partajat între servere** (de ex. store `file` pe mai multe instanțe) și vrei ca toate serverele să folosească același token din baza de date.
+- Cache-ul este golit des (`cache:clear` la deploy, evicții Redis) și nu vrei să pierzi tokenurile odată cu el.
+- Ai cerințe de **securitate sau audit**: tokenuri criptate, păstrate într-un tabel dedicat, într-un vault sau secret manager.
+- Vrei să **partajezi tokenul cu alte aplicații** sau servicii (chiar scrise în alt limbaj) care folosesc același cont Oblio.
+
+Dacă cache-ul Laravel îți ajunge, nu ai nevoie de un `TokenStore` propriu.
+
 ## Tokenuri manuale
 
 Poți gestiona tokenurile și singur. Un token explicit are întotdeauna prioritate față de cel automat.
@@ -124,6 +164,15 @@ Oblio::withToken($token)->series();   // instanță nouă (string sau AccessToke
 `authorize()` returnează `Oblio\Oblio\Data\Responses\AccessToken`. Lipsa client id-ului aruncă `OblioClientIdMissingException`, iar lipsa secretului aruncă `OblioClientSecretMissingException` (ambele extind `UnexpectedValueException`). Un client id care nu e e-mail aruncă `UnexpectedValueException`. Toate apar înainte de orice cerere, pe orice driver. Credențialele greșite aruncă `OblioException` cu `isUnauthorized() === true`.
 
 `withToken()` returnează întotdeauna o instanță nouă și nu modifică niciodată instanța partajată, deci e sigur în cozi și pe servere care rulează mult timp, cum e Octane. Nu există setter pentru token pe instanța partajată. Un token gol aruncă `Oblio\Oblio\Exceptions\OblioEmptyTokenException` (extinde `InvalidArgumentException`).
+
+### Când folosești această abordare
+
+- Tokenul este obținut și gestionat de **alt sistem** (un gateway, un serviciu central de autentificare) și aplicația ta primește doar stringul.
+- **Validezi credențialele** când un utilizator le salvează într-un formular de setări: `authorize()` aruncă `OblioException` dacă sunt greșite.
+- **Scripturi punctuale**, debugging sau testarea conexiunii, când vrei sigur un token nou, fără cache.
+- Vrei **control complet** asupra ciclului de viață al tokenului (unde se păstrează, când expiră, ce se loghează).
+
+Pentru uz obișnuit, preferă [tokenurile automate](#tokenuri-automate-recomandat): nu trebuie să gestionezi singur expirarea și reîncercarea după 401.
 
 ## Fără credențiale sau token
 

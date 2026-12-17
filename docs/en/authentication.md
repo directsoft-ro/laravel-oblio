@@ -24,6 +24,27 @@ Oblio::series();      // POST authorize/token, then GET nomenclature/series
 Oblio::vatRates();    // reuses the cached token
 ```
 
+### Why the token is cached
+
+A token is valid for one hour. Without a cache, every API call would be preceded by a `POST authorize/token`, doubling the requests and the latency, for a token that was still valid.
+
+- **Performance:** one authorization round-trip per hour, not one per call.
+- **Fewer requests to Oblio:** token requests do not eat into the API rate limits.
+- **One token for the whole application:** the cache is shared by HTTP requests, queue workers, commands and, with a shared store (redis, database), every server.
+- **No expiry errors:** the token is renewed `leeway` seconds before it expires, and an unexpected 401 is handled automatically.
+- **No thundering herd:** locks make sure that, on expiry, only one process requests the new token and the rest reuse it.
+- **Separation of concerns:** your code does not deal with tokens, the secret lives only in `.env`, and the cache key does not expose the e-mail.
+
+This is the recommended OAuth 2 practice for client credentials: reuse the token until it expires instead of requesting a new one on every call.
+
+### When to use it
+
+- The application works with **a single Oblio account**: an online shop, an internal ERP or CRM, an app for your own company.
+- You issue documents from queue jobs, scheduled commands or webhooks.
+- You have no special requirements about where the token is kept.
+
+It is the default and fits most projects.
+
 - Tokens are cached in the Laravel cache, per client id. The cache key holds a SHA-256 hash of the e-mail, never the e-mail itself.
 - When the cache store supports locks (redis, database, memcached, file, array), concurrent processes wait for a single token request.
 - A token rejected with **401** is discarded, a new one is requested, and the call is retried **once**. A second 401 throws `OblioException`.
@@ -53,6 +74,16 @@ $oblio = Oblio::withCredentials($tenant->oblio_email, $tenant->oblio_secret);
 $oblio->createInvoice($invoice);
 $oblio->series($tenant->cif);
 ```
+
+### When to use it
+
+- **SaaS / multi-tenant applications**, where each customer issues invoices on their own Oblio account.
+- **Accounting firms** managing several companies, each with a different Oblio account.
+- **Groups of companies** with several legal entities, each with a separate account.
+- Credentials are stored **in the database** (encrypted, e.g. with the `encrypted` cast), not in `.env`.
+- **Queue jobs** that receive the tenant as a parameter: each job builds its own driver without affecting other jobs in the same worker.
+
+If the application uses a single account, stick with [automatic tokens](#automatic-tokens-recommended).
 
 ## Custom token storage
 
@@ -106,6 +137,15 @@ class DatabaseTokenStore implements LocksTokens, TokenStore
 
 After a 401, the token is refreshed under the same lock. If another process has already stored a different valid token, that token is reused.
 
+### When to use it
+
+- You have no cache **shared between servers** (e.g. the `file` store on several instances) and want every server to use the same token from the database.
+- The cache is cleared often (`cache:clear` on deploy, Redis evictions) and you do not want to lose tokens with it.
+- You have **security or audit** requirements: encrypted tokens kept in a dedicated table, a vault or a secret manager.
+- You want to **share the token with other applications** or services (even in another language) that use the same Oblio account.
+
+If the Laravel cache is enough, you do not need your own `TokenStore`.
+
 ## Manual tokens
 
 You can still manage tokens yourself. An explicit token always wins over the automatic one.
@@ -124,6 +164,15 @@ Oblio::withToken($token)->series();   // new instance (string or AccessToken)
 `authorize()` returns `Oblio\Oblio\Data\Responses\AccessToken`. A missing client id throws `OblioClientIdMissingException` and a missing secret throws `OblioClientSecretMissingException` (both extend `UnexpectedValueException`). A client id that is not an e-mail throws `UnexpectedValueException`. All of these happen before any request, on every driver. Wrong credentials throw `OblioException` with `isUnauthorized() === true`.
 
 `withToken()` always returns a new instance and never changes the shared one, so it is safe in queues and long-running servers such as Octane. There is no setter for the token on the shared instance. An empty token throws `Oblio\Oblio\Exceptions\OblioEmptyTokenException` (extends `InvalidArgumentException`).
+
+### When to use it
+
+- The token is obtained and managed by **another system** (a gateway, a central auth service) and your application only receives the string.
+- You **validate credentials** when a user saves them in a settings form: `authorize()` throws `OblioException` when they are wrong.
+- **One-off scripts**, debugging or connection checks, when you want a fresh token, never from the cache.
+- You want **full control** over the token's lifecycle (where it is kept, when it expires, what is logged).
+
+For everyday use, prefer [automatic tokens](#automatic-tokens-recommended): you do not have to handle expiry and the retry after a 401 yourself.
 
 ## Without credentials or token
 

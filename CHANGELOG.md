@@ -1,6 +1,8 @@
 # Release Notes
 
-## [Unreleased](https://github.com/directsoft/laravel-oblio/compare/v0.2.0...1.x)
+## [Unreleased](https://github.com/directsoft-ro/laravel-oblio/compare/v0.3.0...master)
+
+## [v0.3.0](https://github.com/directsoft-ro/laravel-oblio/compare/v0.2.0...v0.3.0) - 2026-12-17
 
 ### Added
 - `updateInvoice()`, `updateProforma()` and `updateNotice()` edit an existing document (`PUT /docs/{type}`, sent as JSON), found by the `seriesName` and `number` in the payload.
@@ -17,7 +19,12 @@
 - `HttpTransport` receives Laravel's HTTP client `Factory` through its constructor instead of calling the `Http` facade, and the manager resolves it from the container. Code that builds `HttpTransport` by hand must pass the factory.
 - `Facades\Oblio::fake()` resolves its dependencies from the facade application instead of the global `app()` / `config()` helpers.
 
-## [v0.2.0](https://github.com/directsoft/laravel-oblio/compare/v0.1.0...v0.2.0) - 2026-12-17
+### Documentation
+- Webhooks guide: what webhooks are, every event with when it fires, and how to exclude the endpoint from CSRF protection (`preventRequestForgery()`, or `validateCsrfTokens()` on Laravel 12).
+- `withTokenProvider()`, custom drivers with `OblioManager::extend()`, `OBLIO_BASE_URI` and the driver reset between queued jobs are documented.
+- Every option in `config/oblio.php` is documented, and the README is available in Romanian.
+
+## [v0.2.0](https://github.com/directsoft-ro/laravel-oblio/compare/v0.1.0...v0.2.0) - 2026-12-17
 
 ### Added
 - Full Oblio API coverage: authorization, nomenclatures, invoices/proformas/notices (create, get, cancel, restore, delete), collect, invoice list, e-Factura (SPV) and webhooks.
@@ -48,6 +55,6 @@
 - Drivers now delegate to a `Transport` (`HttpTransport`, `LogTransport`, `NullTransport`, `Testing\FakeTransport`) instead of extending the HTTP driver. Configuration is injected by the manager. The `oblio`, `log` and `null` drivers are all `OblioDriver` with a different transport, and credentials are validated the same way on every driver.
 
 
-## [v0.1.0](https://github.com/directsoft/laravel-oblio/compare/...v0.1.0) - 202x-xx-xx
+## [v0.1.0](https://github.com/directsoft-ro/laravel-oblio/releases/tag/v0.1.0) - 2026-12-16
 
 Initial pre-release.

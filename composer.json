@@ -7,13 +7,17 @@
         "directsoft",
         "laravel-oblio"
     ],
-    "homepage": "https://github.com/directsoft/laravel-oblio",
+    "homepage": "https://github.com/directsoft-ro/laravel-oblio",
+    "support": {
+        "issues": "https://github.com/directsoft-ro/laravel-oblio/issues",
+        "source": "https://github.com/directsoft-ro/laravel-oblio"
+    },
     "license": "MIT",
     "authors": [
         {
             "name": "Ivan Stoianov",
             "email": "ivan.stoianov@directsoft.ro",
-            "role": "Developer"
+            "role": "Full-Stack Web Developer"
         }
     ],
     "require": {

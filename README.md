@@ -6,7 +6,7 @@
     <a href="https://packagist.org/packages/directsoft/laravel-oblio"><img src="https://img.shields.io/packagist/v/directsoft/laravel-oblio.svg?style=flat-square" alt="Packagist"></a>
     <a href="https://packagist.org/packages/directsoft/laravel-oblio"><img src="https://img.shields.io/packagist/php-v/directsoft/laravel-oblio.svg?style=flat-square" alt="PHP from Packagist"></a>
     <a href="https://packagist.org/packages/directsoft/laravel-oblio"><img src="https://badge.laravel.cloud/badge/directsoft/laravel-oblio?style=flat" alt="Laravel versions"></a>
-    <a href="https://github.com/directsoft/laravel-oblio/actions"><img alt="GitHub Workflow Status (main)" src="https://img.shields.io/github/actions/workflow/status/directsoft/laravel-oblio/tests.yml?branch=main&label=Tests&style=flat-square"></a>
+    <a href="https://github.com/directsoft-ro/laravel-oblio/actions"><img alt="GitHub Workflow Status (master)" src="https://img.shields.io/github/actions/workflow/status/directsoft-ro/laravel-oblio/tests.yml?branch=master&label=Tests&style=flat-square"></a>
     <a href="https://packagist.org/packages/directsoft/laravel-oblio"><img src="https://img.shields.io/packagist/dt/directsoft/laravel-oblio.svg?style=flat-square" alt="Total Downloads"></a>
 </p>
 

@@ -4,26 +4,61 @@ declare(strict_types=1);
 
 return [
 
-    /*
-    | Driver: "oblio" (real API), "log" (logs requests) or "null" (no-op).
-    */
+    /**
+     * Driver used by the Oblio facade and container binding.
+     *
+     * - "oblio": calls the real Oblio API.
+     * - "log": logs each request (personal data redacted) instead of sending it.
+     * - "null": sends nothing and returns empty responses.
+     *
+     * Any other or empty value falls back to "null". Oblio::fake() switches
+     * the driver to "fake" in tests.
+     *
+     * Env: OBLIO_DRIVER. Default: "oblio".
+     */
     'driver' => env('OBLIO_DRIVER', 'oblio'),
 
+    /**
+     * Base URL of the Oblio API. A trailing slash is trimmed. An empty value
+     * throws an exception on the first request.
+     *
+     * Env: OBLIO_BASE_URI. Default: "https://www.oblio.eu/api".
+     */
     'base_uri' => env('OBLIO_BASE_URI', 'https://www.oblio.eu/api'),
 
-    /*
-    | client_id is the e-mail you log in with, client_secret is found in
-    | Oblio > Setari > Date Cont.
-    */
+    /**
+     * Client ID used for automatic token retrieval: the e-mail address you
+     * log in to Oblio with.
+     *
+     * Env: OBLIO_CLIENT_ID.
+     */
     'client_id' => env('OBLIO_CLIENT_ID'),
 
+    /**
+     * Client secret used for automatic token retrieval. Find it in
+     * Oblio > Setari > Date Cont.
+     *
+     * Without client_id and client_secret, pass credentials per call with
+     * Oblio::withCredentials() or a token with Oblio::withToken().
+     *
+     * Env: OBLIO_CLIENT_SECRET.
+     */
     'client_secret' => env('OBLIO_CLIENT_SECRET'),
 
-    /*
-    | Default company CIF used when a method is called without one.
-    */
+    /**
+     * Default company CIF, used when a method is called without one. Also the
+     * default for the --cif option of the oblio:webhooks:create command.
+     *
+     * Env: OBLIO_CIF.
+     */
     'cif' => env('OBLIO_CIF'),
 
+    /**
+     * Timeout for each HTTP request, in seconds. A non-numeric value falls
+     * back to 30.
+     *
+     * Env: OBLIO_TIMEOUT. Default: 30.
+     */
     'timeout' => env('OBLIO_TIMEOUT', 30),
 
     /*
@@ -32,7 +67,20 @@ return [
     | idempotencyKey, so retries never create duplicates.
     */
     'retry' => [
+
+        /**
+         * Total number of attempts, including the first request. A value of 1
+         * or less disables retries.
+         *
+         * Env: OBLIO_RETRY_TIMES. Default: 3.
+         */
         'times' => env('OBLIO_RETRY_TIMES', 3),
+
+        /**
+         * Pause between attempts, in milliseconds.
+         *
+         * Env: OBLIO_RETRY_SLEEP_MS. Default: 1000.
+         */
         'sleep_ms' => env('OBLIO_RETRY_SLEEP_MS', 1000),
     ],
 
@@ -42,9 +90,29 @@ return [
     | seconds before they expire.
     */
     'token' => [
+
+        /**
+         * Name of the Laravel cache store used to cache access tokens. Null
+         * uses the default cache store.
+         *
+         * Env: OBLIO_TOKEN_CACHE_STORE. Default: null.
+         */
         'cache_store' => env('OBLIO_TOKEN_CACHE_STORE'),
+
+        /**
+         * Seconds before a token's expiry at which it is renewed, so a request
+         * never goes out with a token that is about to expire.
+         *
+         * Env: OBLIO_TOKEN_LEEWAY. Default: 60.
+         */
         'leeway' => env('OBLIO_TOKEN_LEEWAY', 60),
     ],
 
+    /**
+     * Optional User-Agent header sent with every API request. Null or empty
+     * keeps the Laravel HTTP client default.
+     *
+     * Env: OBLIO_HTTP_USER_AGENT. Default: null.
+     */
     'http_user_agent' => env('OBLIO_HTTP_USER_AGENT'),
 ];

@@ -84,16 +84,30 @@ class FakeTransport extends NullTransport
     }
 
     /**
+     * The response for a path: an exact pattern wins, then the most specific
+     * wildcard (the one with the most literal characters), whatever the order
+     * they were programmed in. Equally specific wildcards keep their order.
+     *
      * @return array<array-key, mixed>|string|null
      */
     protected function responseFor(string $path): array|string|null
     {
+        if (array_key_exists($path, $this->responses)) {
+            return $this->responses[$path];
+        }
+
+        $match = null;
+        $specificity = -1;
+
         foreach ($this->responses as $pattern => $data) {
-            if (Str::is($pattern, $path)) {
-                return $data;
+            $literal = strlen(str_replace('*', '', (string) $pattern));
+
+            if ($literal > $specificity && Str::is((string) $pattern, $path)) {
+                $match = $data;
+                $specificity = $literal;
             }
         }
 
-        return null;
+        return $match;
     }
 }

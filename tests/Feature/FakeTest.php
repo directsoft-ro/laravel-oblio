@@ -38,3 +38,24 @@ it('asserts nothing was sent', function () {
 it('fails when an expected request was not sent', function () {
     Oblio::fake()->assertSent('docs/invoice');
 })->throws(AssertionFailedError::class);
+
+it('prefers the most specific response, whatever the order it was programmed in', function () {
+    Oblio::fake()
+        ->respondWith('*', ['seriesName' => 'ANY', 'number' => '0'])
+        ->respondWith('docs/*', ['seriesName' => 'DOCS', 'number' => '0'])
+        ->respondWith('docs/invoice', ['seriesName' => 'INVOICE', 'number' => '1'])
+        ->respondWith('docs/pro*', ['seriesName' => 'PRO', 'number' => '2']);
+
+    expect(Oblio::createInvoice(['seriesName' => 'X'])->seriesName)->toBe('INVOICE')
+        ->and(Oblio::createProforma(['seriesName' => 'X'])->seriesName)->toBe('PRO')
+        ->and(Oblio::createNotice(['seriesName' => 'X'])->seriesName)->toBe('DOCS')
+        ->and(Oblio::webhook(1)->raw)->toBe(['seriesName' => 'ANY', 'number' => '0']);
+});
+
+it('keeps the first of two equally specific wildcards', function () {
+    Oblio::fake()
+        ->respondWith('docs/*voice', ['seriesName' => 'FIRST', 'number' => '1'])
+        ->respondWith('docs/in*', ['seriesName' => 'SECOND', 'number' => '2']);
+
+    expect(Oblio::createInvoice(['seriesName' => 'X'])->seriesName)->toBe('FIRST');
+});

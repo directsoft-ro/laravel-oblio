@@ -92,7 +92,7 @@ it('issues an invoice when the order is paid', function () {
 
 | Method | |
 |---|---|
-| `respondWith($pathPattern, $data)` | Data returned for a path (`*` wildcards). A string is returned by `downloadEinvoice()`. |
+| `respondWith($pathPattern, $data)` | Data returned for a path (`*` wildcards). When several patterns match, an exact path wins, then the most specific wildcard, whatever the order they were programmed in. A string is returned by `downloadEinvoice()`. |
 | `assertSent($path, ?fn (array $payload, string $method): bool)` | |
 | `assertNotSent($path, ?callback)` | |
 | `assertNothingSent()` | |

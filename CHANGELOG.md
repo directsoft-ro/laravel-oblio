@@ -4,6 +4,7 @@
 
 ### Fixed
 - `collectInvoice()`, `deleteDocument()`, `sendEinvoice()` and webhook deletion are no longer retried after a timeout or a 429 unless they carry an `idempotencyKey`, so a payment can no longer be recorded twice and a successful delete is no longer reported as failed.
+- `Oblio::fake()` answers with the most specific programmed response (an exact path, then the wildcard with the most literal characters) instead of the first match, so `respondWith('docs/invoice', ...)` is no longer hidden by an earlier `respondWith('docs/*', ...)`.
 - The token lock lasts as long as the slowest token request can take (`timeout` × `retry.times` plus the pauses, at least 10 seconds) instead of 10 seconds, and processes wait for it just as long instead of 5 seconds, so concurrent workers no longer request tokens in parallel when Oblio is slow.
 - A token response without `request_time` is taken as issued now, so it is cached instead of being requested again on every call; the cache keeps the filled-in value.
 - The authentication docs warn that changing `oblio.client_id` / `oblio.client_secret` at runtime does not switch the account of the default driver; use `withCredentials()`.

@@ -92,7 +92,7 @@ it('issues an invoice when the order is paid', function () {
 
 | Metodă | |
 |---|---|
-| `respondWith($pathPattern, $data)` | Datele returnate pentru o cale (wildcard `*`). Un string este returnat de `downloadEinvoice()`. |
+| `respondWith($pathPattern, $data)` | Datele returnate pentru o cale (wildcard `*`). Când se potrivesc mai multe pattern-uri, câștigă calea exactă, apoi wildcard-ul cel mai specific, indiferent de ordinea în care au fost adăugate. Un string este returnat de `downloadEinvoice()`. |
 | `assertSent($path, ?fn (array $payload, string $method): bool)` | |
 | `assertNotSent($path, ?callback)` | |
 | `assertNothingSent()` | |

@@ -7,6 +7,7 @@ use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Oblio\Oblio\Data\Responses\AccessToken;
+use Oblio\Oblio\Exceptions\OblioEmptyTokenException;
 use Oblio\Oblio\Exceptions\OblioThrowable;
 use Oblio\Oblio\Facades\Oblio;
 
@@ -62,5 +63,11 @@ it('lets every package exception be caught as OblioThrowable', function () {
 });
 
 it('rejects an empty token', function (string $token) {
-    expect(fn () => Oblio::withToken($token))->toThrow(InvalidArgumentException::class, 'must not be empty');
+    expect(fn () => Oblio::withToken($token))->toThrow(OblioEmptyTokenException::class, 'must not be empty');
 })->with(['', '   ']);
+
+it('keeps the empty token exception catchable as an invalid argument', function () {
+    expect(new OblioEmptyTokenException)
+        ->toBeInstanceOf(InvalidArgumentException::class)
+        ->toBeInstanceOf(OblioThrowable::class);
+});

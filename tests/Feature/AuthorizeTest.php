@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Exceptions\OblioClientIdMissingException;
+use Oblio\Oblio\Exceptions\OblioClientSecretMissingException;
 use Oblio\Oblio\Exceptions\OblioException;
+use Oblio\Oblio\Exceptions\OblioThrowable;
 use Oblio\Oblio\Facades\Oblio;
 
 it('requests a token with form encoded credentials', function () {
@@ -54,3 +57,27 @@ it('requires a bearer token for api calls', function () {
 it('validates credentials the same way on every driver', function (string $driver) {
     app(\Oblio\Oblio\Oblio::class)->driver($driver)->authorize('not-an-email', 'secret');
 })->with(['oblio', 'log', 'null'])->throws(UnexpectedValueException::class);
+
+it('throws a dedicated exception when the client id is missing', function (string $driver) {
+    config(['oblio.client_id' => null]);
+
+    app(\Oblio\Oblio\Oblio::class)->driver($driver)->authorize(null, 'secret');
+})->with(['oblio', 'log', 'null'])->throws(OblioClientIdMissingException::class, 'The client id is missing');
+
+it('throws a dedicated exception when the client secret is missing', function (string $driver, ?string $secret) {
+    config(['oblio.client_secret' => null]);
+
+    app(\Oblio\Oblio\Oblio::class)->driver($driver)->authorize('me@example.com', $secret);
+})->with(['oblio', 'log', 'null'])->with([null, ''])->throws(OblioClientSecretMissingException::class, 'The client secret is missing');
+
+it('keeps the missing credential exceptions catchable as before', function () {
+    expect(new OblioClientIdMissingException)->toBeInstanceOf(UnexpectedValueException::class)->toBeInstanceOf(OblioThrowable::class)
+        ->and(new OblioClientSecretMissingException)->toBeInstanceOf(UnexpectedValueException::class)->toBeInstanceOf(OblioThrowable::class);
+});
+
+it('does not treat an invalid client id as missing', function () {
+    expect(fn () => Oblio::authorize('not-an-email', 'secret'))
+        ->toThrow(UnexpectedValueException::class, 'valid email')
+        ->and(fn () => Oblio::authorize('not-an-email', 'secret'))
+        ->not->toThrow(OblioClientIdMissingException::class);
+});

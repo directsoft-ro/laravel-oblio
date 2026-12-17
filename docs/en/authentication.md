@@ -121,9 +121,9 @@ $token->isExpired();    // true when it expires within 60 seconds
 Oblio::withToken($token)->series();   // new instance (string or AccessToken)
 ```
 
-`authorize()` returns `Oblio\Oblio\Data\Responses\AccessToken`. An invalid `client_id` (not an e-mail) or an empty secret throws `UnexpectedValueException` before any request, on every driver. Wrong credentials throw `OblioException` with `isUnauthorized() === true`.
+`authorize()` returns `Oblio\Oblio\Data\Responses\AccessToken`. A missing client id throws `OblioClientIdMissingException` and a missing secret throws `OblioClientSecretMissingException` (both extend `UnexpectedValueException`). A client id that is not an e-mail throws `UnexpectedValueException`. All of these happen before any request, on every driver. Wrong credentials throw `OblioException` with `isUnauthorized() === true`.
 
-`withToken()` always returns a new instance and never changes the shared one, so it is safe in queues and long-running servers such as Octane. There is no setter for the token on the shared instance. An empty token throws `InvalidArgumentException`.
+`withToken()` always returns a new instance and never changes the shared one, so it is safe in queues and long-running servers such as Octane. There is no setter for the token on the shared instance. An empty token throws `Oblio\Oblio\Exceptions\OblioEmptyTokenException` (extends `InvalidArgumentException`).
 
 ## Without credentials or token
 

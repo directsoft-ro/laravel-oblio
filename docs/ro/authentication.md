@@ -121,9 +121,9 @@ $token->isExpired();    // true dacă expiră în mai puțin de 60 de secunde
 Oblio::withToken($token)->series();   // instanță nouă (string sau AccessToken)
 ```
 
-`authorize()` returnează `Oblio\Oblio\Data\Responses\AccessToken`. Un `client_id` invalid (care nu e e-mail) sau un secret gol aruncă `UnexpectedValueException` înainte de orice cerere, pe orice driver. Credențialele greșite aruncă `OblioException` cu `isUnauthorized() === true`.
+`authorize()` returnează `Oblio\Oblio\Data\Responses\AccessToken`. Lipsa client id-ului aruncă `OblioClientIdMissingException`, iar lipsa secretului aruncă `OblioClientSecretMissingException` (ambele extind `UnexpectedValueException`). Un client id care nu e e-mail aruncă `UnexpectedValueException`. Toate apar înainte de orice cerere, pe orice driver. Credențialele greșite aruncă `OblioException` cu `isUnauthorized() === true`.
 
-`withToken()` returnează întotdeauna o instanță nouă și nu modifică niciodată instanța partajată, deci e sigur în cozi și pe servere care rulează mult timp, cum e Octane. Nu există setter pentru token pe instanța partajată. Un token gol aruncă `InvalidArgumentException`.
+`withToken()` returnează întotdeauna o instanță nouă și nu modifică niciodată instanța partajată, deci e sigur în cozi și pe servere care rulează mult timp, cum e Octane. Nu există setter pentru token pe instanța partajată. Un token gol aruncă `Oblio\Oblio\Exceptions\OblioEmptyTokenException` (extinde `InvalidArgumentException`).
 
 ## Fără credențiale sau token
 

@@ -45,6 +45,7 @@ Manual tokens still work and take precedence: `Oblio::withToken($token)` (string
 - SPV: `sendEinvoice()` returns `EinvoiceStatusData` (`->status()` enum, `isSent()`, `hasErrors()`), `downloadEinvoice()` (raw archive string)
 - webhooks: `createWebhook(WebhookTopic, $url, $apiKey)`, `webhooks()`, `deleteWebhook($id)`; answer verification with `Oblio::webhookVerificationResponse($request)`
 - every method taking a CIF defaults to `config('oblio.cif')`; with neither set it throws `Oblio\Oblio\Exceptions\OblioCifMissingException`
+- `authorize()` without a client id or secret (argument or config) throws `OblioClientIdMissingException` / `OblioClientSecretMissingException`; `withToken('')` throws `OblioEmptyTokenException`
 
 ## Examples
 

@@ -10,6 +10,9 @@
 |---|---|
 | `UnexpectedValueException` | Token lipsă, URI de bază lipsă, format invalid al credențialelor. Sunt erori de programare. |
 | `Oblio\Oblio\Exceptions\OblioCifMissingException` | Nu s-a transmis CIF și `OBLIO_CIF` nu este setat. Se aruncă înainte de orice cerere. Este o eroare de configurare, nu de API. Extinde `UnexpectedValueException`, deci blocurile `catch` existente funcționează în continuare. |
+| `Oblio\Oblio\Exceptions\OblioClientIdMissingException` | Nu s-a transmis client id și `OBLIO_CLIENT_ID` nu este setat, la cererea unui token. Extinde `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioClientSecretMissingException` | Nu s-a transmis client secret și `OBLIO_CLIENT_SECRET` nu este setat, la cererea unui token. Extinde `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioEmptyTokenException` | `withToken()` a primit un token gol. Extinde `InvalidArgumentException`. |
 | `Oblio\Oblio\Exceptions\OblioException` | API-ul a răspuns cu eroare (HTTP 4xx/5xx, sau HTTP 200 cu `status` de eroare) ori conexiunea a eșuat. |
 
 Toate excepțiile definite de pachet implementează `Oblio\Oblio\Exceptions\OblioThrowable`, deci un singur `catch` le prinde pe toate:

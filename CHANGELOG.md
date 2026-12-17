@@ -11,6 +11,8 @@
 - `OblioFake::assertAuthorized()`.
 - Retries on HTTP 429 and connection errors (document creation only with an `idempotencyKey`).
 - `OblioCifMissingException` when no CIF is passed and `OBLIO_CIF` is not set.
+- `OblioClientIdMissingException` and `OblioClientSecretMissingException` when a token is requested without a client id or secret.
+- `OblioEmptyTokenException` when `withToken()` receives an empty token.
 - `OblioException` with `isRateLimited()`, `isUnauthorized()` and `isConnectionError()`.
 - `Oblio::fake()` with assertions for testing applications.
 - `oblio:webhooks`, `oblio:webhooks:create` and `oblio:webhooks:delete` commands.
@@ -20,7 +22,7 @@
 
 ### Changed
 
-- Removed `setBearerToken()`, `getBearerToken()`, `setTokenProvider()` and `getTokenProvider()`. Drivers are configured only through immutable copies: `withToken()` and `withTokenProvider()`. The shared instance, including the one created by `Oblio::fake()`, is never changed. `withToken('')` throws `InvalidArgumentException`.
+- Removed `setBearerToken()`, `getBearerToken()`, `setTokenProvider()` and `getTokenProvider()`. Drivers are configured only through immutable copies: `withToken()` and `withTokenProvider()`. The shared instance, including the one created by `Oblio::fake()`, is never changed. `withToken('')` throws `OblioEmptyTokenException` (an `InvalidArgumentException`).
 - `Oblio::fake()` replaces every driver (`oblio`, `log`, `null`), not only the default one.
 - The `null` and `log` drivers return a token valid for an hour, so it is cached instead of requested on every call.
 - `DocumentType::referenceType()` maps to `ReferenceDocumentType`.

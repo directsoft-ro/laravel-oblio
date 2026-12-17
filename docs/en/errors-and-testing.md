@@ -10,6 +10,9 @@
 |---|---|
 | `UnexpectedValueException` | Missing token, missing base URI, invalid credentials format. These are programming errors. |
 | `Oblio\Oblio\Exceptions\OblioCifMissingException` | No CIF was passed and `OBLIO_CIF` is not set. Thrown before any request. A configuration error, not an API error. Extends `UnexpectedValueException`, so existing catches keep working. |
+| `Oblio\Oblio\Exceptions\OblioClientIdMissingException` | No client id was passed and `OBLIO_CLIENT_ID` is not set, when a token is requested. Extends `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioClientSecretMissingException` | No client secret was passed and `OBLIO_CLIENT_SECRET` is not set, when a token is requested. Extends `UnexpectedValueException`. |
+| `Oblio\Oblio\Exceptions\OblioEmptyTokenException` | `withToken()` received an empty token. Extends `InvalidArgumentException`. |
 | `Oblio\Oblio\Exceptions\OblioException` | The API answered with an error (HTTP 4xx/5xx, or HTTP 200 with an error `status`), or the connection failed. |
 
 Every exception defined by the package implements `Oblio\Oblio\Exceptions\OblioThrowable`, so one `catch` handles them all:

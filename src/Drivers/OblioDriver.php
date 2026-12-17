@@ -8,7 +8,6 @@ use Closure;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
-use InvalidArgumentException;
 use Oblio\Oblio\Auth\TokenProvider;
 use Oblio\Oblio\Data\Requests\Collect;
 use Oblio\Oblio\Data\Requests\Invoice;
@@ -30,6 +29,9 @@ use Oblio\Oblio\Data\Responses\WebhookData;
 use Oblio\Oblio\Enums\DocumentType;
 use Oblio\Oblio\Enums\WebhookTopic;
 use Oblio\Oblio\Exceptions\OblioCifMissingException;
+use Oblio\Oblio\Exceptions\OblioClientIdMissingException;
+use Oblio\Oblio\Exceptions\OblioClientSecretMissingException;
+use Oblio\Oblio\Exceptions\OblioEmptyTokenException;
 use Oblio\Oblio\Exceptions\OblioException;
 use Oblio\Oblio\Transport\Transport;
 use Override;
@@ -67,7 +69,7 @@ class OblioDriver implements OblioDriverInterface
         $token = $token instanceof AccessToken ? $token->access_token : $token;
 
         if (trim($token) === '') {
-            throw new InvalidArgumentException('The bearer token must not be empty.');
+            throw new OblioEmptyTokenException('The bearer token must not be empty.');
         }
 
         $clone = clone $this;
@@ -93,12 +95,16 @@ class OblioDriver implements OblioDriverInterface
             'client_secret' => $clientSecret ?? $this->config->get('oblio.client_secret'),
         ];
 
-        if (! is_string($credentials['client_id']) || filter_var($credentials['client_id'], FILTER_VALIDATE_EMAIL) === false) {
+        if (! is_string($credentials['client_id']) || $credentials['client_id'] === '') {
+            throw new OblioClientIdMissingException('The client id is missing. Set OBLIO_CLIENT_ID or pass it to authorize() / withCredentials().');
+        }
+
+        if (filter_var($credentials['client_id'], FILTER_VALIDATE_EMAIL) === false) {
             throw new UnexpectedValueException('The client id must be a valid email address.');
         }
 
         if (! is_string($credentials['client_secret']) || $credentials['client_secret'] === '') {
-            throw new UnexpectedValueException('The client secret is required.');
+            throw new OblioClientSecretMissingException('The client secret is missing. Set OBLIO_CLIENT_SECRET or pass it to authorize() / withCredentials().');
         }
 
         return AccessToken::fromArray($this->transport->authorize($credentials));

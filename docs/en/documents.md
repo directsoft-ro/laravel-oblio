@@ -10,6 +10,14 @@
 | `POST /docs/proforma` | `Oblio::createProforma()` | `Data\Requests\Proforma` |
 | `POST /docs/notice` | `Oblio::createNotice()` | `Data\Requests\Notice` |
 
+| Document | When to use it |
+|---|---|
+| **Invoice** (`Invoice`) | The fiscal document that records the sale. Issued when goods are delivered or a service is performed, or when an advance payment is received. It creates VAT due, goes into the accounts and is sent to SPV (e-Factura). It cannot be changed after it is issued: it is corrected with a credit note (storno). |
+| **Proforma** (`Proforma`) | A quote or payment request before the sale. It has no fiscal value, creates no VAT, is not sent to SPV and does not affect stock. The client pays based on it, then you issue the invoice from the proforma (`referenceDocument`). |
+| **Notice** (`Notice`, aviz de însoțire a mărfii) | A delivery note that accompanies goods in transport or on delivery when the invoice is not issued on the spot (for example deliveries invoiced later, transfers between warehouses, goods sent on consignment or for trial). It moves stock (`useStock`) and holds delegate and transport data (`deputyName`, `deputyAuto`), but creates no VAT. The invoice is issued later, based on the notice. |
+
+Typical flows: proforma → payment → invoice; or notice → delivery → invoice.
+
 Payloads are immutable `readonly` DTOs built with named arguments. Property names match the Oblio field names, so the [Oblio API docs](https://www.oblio.eu/api) apply directly. Required fields have no default, so a missing `client` or product `price` is caught by PHP, your IDE and PHPStan.
 
 Each method also accepts a plain array with the Oblio field names. If `cif` is missing from an array, `OBLIO_CIF` is used. If that is not set either, `OblioCifMissingException` is thrown. They return `Oblio\Oblio\Data\Responses\DocumentData`:
@@ -18,6 +26,12 @@ Each method also accepts a plain array with the Oblio field names. If `cif` is m
 $doc->seriesName; // "FCT"
 $doc->number;     // "0051"
 $doc->link;       // PDF link
+```
+
+**Live testing:** to test issuing an invoice on the real account, create a separate series in Oblio (Setari > Serii documente), for example `TEST`. Invoices issued on it are numbered `TEST0001`, `TEST0002` and so on, and do not use up numbers in your production series.
+
+```php
+Oblio::createInvoice(new Invoice(cif: config('oblio.cif'), seriesName: 'TEST', client: $client, products: $products));
 ```
 
 ### Simple invoice

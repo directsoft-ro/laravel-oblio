@@ -10,6 +10,14 @@
 | `POST /docs/proforma` | `Oblio::createProforma()` | `Data\Requests\Proforma` |
 | `POST /docs/notice` | `Oblio::createNotice()` | `Data\Requests\Notice` |
 
+| Document | Când se folosește |
+|---|---|
+| **Factură** (`Invoice`) | Documentul fiscal care înregistrează vânzarea. Se emite la livrarea bunurilor sau la prestarea serviciului, ori la încasarea unui avans. Generează TVA de plată, intră în contabilitate și se trimite în SPV (e-Factura). Nu se poate modifica după emitere: se corectează prin stornare. |
+| **Proformă** (`Proforma`) | Ofertă sau cerere de plată înainte de vânzare. Nu are valoare fiscală, nu generează TVA, nu se trimite în SPV și nu afectează stocul. Clientul plătește pe baza ei, apoi emiți factura din proformă (`referenceDocument`). |
+| **Aviz de însoțire a mărfii** (`Notice`) | Însoțește marfa la transport sau la livrare, când factura nu se emite pe loc (de exemplu livrări facturate ulterior, transfer între gestiuni, marfă trimisă în consignație sau spre probă). Descarcă stocul (`useStock`), conține date despre delegat și mijlocul de transport (`deputyName`, `deputyAuto`), dar nu generează TVA. Ulterior se emite factura pe baza avizului. |
+
+Flux tipic: proformă → plată → factură; sau aviz → livrare → factură.
+
 Payload-urile sunt DTO-uri `readonly` imutabile, construite cu argumente numite. Numele proprietăților sunt identice cu numele câmpurilor din Oblio, deci [documentația API Oblio](https://www.oblio.eu/api) se aplică direct. Câmpurile obligatorii nu au valoare implicită, așa că lipsa unui `client` sau a `price` pentru un produs este semnalată de PHP, de IDE și de PHPStan.
 
 Fiecare metodă acceptă și un array simplu cu numele câmpurilor Oblio. Dacă `cif` lipsește din array, se folosește `OBLIO_CIF`. Dacă nici acesta nu e setat, se aruncă `OblioCifMissingException`. Metodele returnează `Oblio\Oblio\Data\Responses\DocumentData`:
@@ -18,6 +26,12 @@ Fiecare metodă acceptă și un array simplu cu numele câmpurilor Oblio. Dacă 
 $doc->seriesName; // "FCT"
 $doc->number;     // "0051"
 $doc->link;       // link PDF
+```
+
+**Teste live:** când vrei să testezi emiterea unei facturi pe contul real, creează o serie separată în Oblio (Setari > Serii documente), de exemplu `TEST`. Facturile emise pe ea vor fi `TEST0001`, `TEST0002` etc. și nu vor ocupa numere din seria folosită în producție.
+
+```php
+Oblio::createInvoice(new Invoice(cif: config('oblio.cif'), seriesName: 'TEST', client: $client, products: $products));
 ```
 
 ### Factură simplă

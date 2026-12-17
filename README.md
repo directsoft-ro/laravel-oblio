@@ -10,6 +10,8 @@
     <a href="https://packagist.org/packages/directsoft/laravel-oblio"><img src="https://img.shields.io/packagist/dt/directsoft/laravel-oblio.svg?style=flat-square" alt="Total Downloads"></a>
 </p>
 
+English | [Română](README.ro.md)
+
 Oblio.eu API implementation for Laravel
 
 ## Installation

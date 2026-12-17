@@ -22,6 +22,8 @@ OBLIO_HTTP_USER_AGENT=             # optional
 
 ## Drivers
 
+Oblio has no sandbox: every call made with real credentials creates real invoices, sends real e-Factura files to ANAF and changes real stock. Drivers let each environment choose how much of that happens without any change to application code. Production uses `oblio`. Staging and local development use `log`, to see the exact payloads without issuing documents. CI and tests use `null`, which needs no credentials or network. Because the driver is picked from `OBLIO_DRIVER`, the same code runs everywhere and only `.env` changes. For assertions in tests, use [`Oblio::fake()`](errors-and-testing.md#obliofake) instead.
+
 | Driver | Behaviour |
 |---|---|
 | `oblio` | Calls the real API. |

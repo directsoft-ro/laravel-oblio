@@ -22,6 +22,8 @@ OBLIO_HTTP_USER_AGENT=             # opțional
 
 ## Drivere
 
+Oblio nu are mediu sandbox: orice apel cu credențiale reale emite facturi reale, trimite e-Facturi la ANAF și modifică stocul real. Driverele permit fiecărui mediu să aleagă cât din toate acestea se întâmplă, fără nicio modificare în codul aplicației. În producție se folosește `oblio`. În staging și local se folosește `log`, care arată exact payload-urile, fără să emită documente. În CI și teste se folosește `null`, care nu are nevoie de credențiale sau de rețea. Driverul se alege din `OBLIO_DRIVER`, deci același cod rulează peste tot și se schimbă doar `.env`. Pentru aserțiuni în teste, folosește [`Oblio::fake()`](errors-and-testing.md#obliofake).
+
 | Driver | Comportament |
 |---|---|
 | `oblio` | Apelează API-ul real. |

@@ -118,4 +118,36 @@ return [
      * Env: OBLIO_HTTP_USER_AGENT. Default: null.
      */
     'http_user_agent' => env('OBLIO_HTTP_USER_AGENT'),
+
+    /*
+    | Redaction for the "log" driver. Each list replaces the default one, so
+    | copy the defaults below when you only want to add a key.
+    */
+    'log' => [
+
+        /**
+         * Payload keys whose value is logged as "[redacted]", at any depth.
+         *
+         * Default: personal data and credentials.
+         */
+        'redact' => [
+            'email',
+            'phone',
+            'iban',
+            'contact',
+            'address',
+            'api_key',
+            'client_secret',
+            'issuerId',
+            'deputyIdentityCard',
+        ],
+
+        /**
+         * Payload keys holding an array whose every value is logged as
+         * "[redacted]", while the inner keys stay visible.
+         *
+         * Default: ["client"].
+         */
+        'redact_groups' => ['client'],
+    ],
 ];

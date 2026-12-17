@@ -38,7 +38,7 @@ Oblio has no sandbox: every call made with real credentials creates real invoice
 | Driver | Behaviour |
 |---|---|
 | `oblio` | Calls the real API. |
-| `log` | Sends nothing. Logs every call through the default logger and redacts personal data (client details, e-mails, phones, IBANs, API keys). Good for staging. |
+| `log` | Sends nothing. Logs every call through the default logger and redacts personal data (client details, e-mails, phones, IBANs, API keys). The redacted keys are listed in `oblio.log.redact` and `oblio.log.redact_groups`. Good for staging. |
 | `null` | Sends nothing and returns empty responses. |
 
 ```php

@@ -52,7 +52,11 @@ class OblioManager extends Manager
     public function createLogDriver(): OblioDriverInterface
     {
         return new OblioDriver(
-            new LogTransport($this->container->make(LoggerInterface::class)),
+            new LogTransport(
+                $this->container->make(LoggerInterface::class),
+                $this->stringList('oblio.log.redact'),
+                $this->stringList('oblio.log.redact_groups'),
+            ),
             $this->config,
             requireCif: false,
         );
@@ -123,5 +127,17 @@ class OblioManager extends Manager
         $leeway = $this->config->get('oblio.token.leeway');
 
         return is_numeric($leeway) ? (int) $leeway : 60;
+    }
+
+    /**
+     * The strings of a config list. A missing or malformed value gives an empty list.
+     *
+     * @return list<string>
+     */
+    protected function stringList(string $key): array
+    {
+        $value = $this->config->get($key);
+
+        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
     }
 }

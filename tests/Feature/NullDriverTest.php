@@ -57,3 +57,43 @@ it('redacts personal data in logs', function () {
             && $context['api_key'] === '[redacted]',
     );
 });
+
+it('redacts the keys listed in the config instead of the defaults', function () {
+    Log::spy();
+    config(['oblio.log.redact' => ['mentions']]);
+
+    $driver = app(Oblio::class)->driver('log');
+    $driver->createInvoice([
+        'cif' => 'RO1',
+        'client' => ['name' => 'Ion Pop'],
+        'products' => [['name' => 'X', 'price' => 1]],
+        'mentions' => 'secret note',
+    ]);
+    $driver->createWebhook('stock', 'https://app.test', 'key', 'RO1');
+
+    Log::shouldHaveReceived('info')->withArgs(
+        fn (string $message, array $context = []): bool => $message === '[oblio] POST docs/invoice'
+            && $context['mentions'] === '[redacted]'
+            && $context['client'] === ['name' => '[redacted]'],
+    );
+    Log::shouldHaveReceived('info')->withArgs(
+        fn (string $message, array $context = []): bool => $message === '[oblio] POST webhooks'
+            && $context['api_key'] === 'key',
+    );
+});
+
+it('logs groups unredacted when the config lists none', function () {
+    Log::spy();
+    config(['oblio.log.redact_groups' => []]);
+
+    app(Oblio::class)->driver('log')->createInvoice([
+        'cif' => 'RO1',
+        'client' => ['name' => 'Ion Pop', 'email' => 'ion@example.com'],
+        'products' => [['name' => 'X', 'price' => 1]],
+    ]);
+
+    Log::shouldHaveReceived('info')->withArgs(
+        fn (string $message, array $context = []): bool => $message === '[oblio] POST docs/invoice'
+            && $context['client'] === ['name' => 'Ion Pop', 'email' => '[redacted]'],
+    );
+});

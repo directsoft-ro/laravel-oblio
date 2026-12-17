@@ -57,7 +57,7 @@ This is the recommended OAuth 2 practice for client credentials: reuse the token
 It is the default and fits most projects.
 
 - Tokens are cached in the Laravel cache, per client id. The cache key holds a SHA-256 hash of the e-mail, never the e-mail itself.
-- When the cache store supports locks (redis, database, memcached, file, array), concurrent processes wait for a single token request.
+- When the cache store supports locks (redis, database, memcached, file, array), concurrent processes wait for a single token request. The lock lasts as long as the slowest token request can take (`timeout` × `retry.times` plus the pauses between attempts, at least 10 seconds), so it does not expire while the token is being requested.
 - A token rejected with **401** is discarded, a new one is requested, and the call is retried **once**. A second 401 throws `OblioException`.
 
 ```php

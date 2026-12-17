@@ -57,7 +57,7 @@ Este practica recomandată de OAuth 2 pentru client credentials: tokenul se refo
 Este varianta implicită și potrivită pentru majoritatea proiectelor.
 
 - Tokenurile sunt păstrate în cache-ul Laravel, separat pentru fiecare client id. Cheia de cache conține un hash SHA-256 al e-mailului, niciodată e-mailul în sine.
-- Când store-ul de cache suportă lock-uri (redis, database, memcached, file, array), procesele concurente așteaptă o singură cerere de token.
+- Când store-ul de cache suportă lock-uri (redis, database, memcached, file, array), procesele concurente așteaptă o singură cerere de token. Lock-ul durează cât poate dura cea mai lentă cerere de token (`timeout` × `retry.times` plus pauzele dintre încercări, minimum 10 secunde), așa că nu expiră în timp ce tokenul este cerut.
 - Un token respins cu **401** este eliminat, se cere unul nou și apelul se reîncearcă **o singură dată**. Un al doilea 401 aruncă `OblioException`.
 
 ```php

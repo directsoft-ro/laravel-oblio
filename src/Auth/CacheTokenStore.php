@@ -21,6 +21,7 @@ class CacheTokenStore implements LocksTokens, TokenStore
         protected Factory $cache,
         protected ?string $store = null,
         protected int $leeway = 60,
+        protected int $lockSeconds = 10,
     ) {
         //
     }
@@ -53,6 +54,8 @@ class CacheTokenStore implements LocksTokens, TokenStore
 
     /**
      * Uses a cache lock when the cache store supports locks; otherwise runs the callback directly.
+     * The lock is held, and waited for, as long as a token request can take, so it cannot expire
+     * while the token is requested and other processes do not give up and request their own.
      */
     #[Override]
     public function withLock(string $key, Closure $callback): mixed
@@ -64,7 +67,7 @@ class CacheTokenStore implements LocksTokens, TokenStore
         }
 
         try {
-            return $store->lock($key.':lock', 10)->block(5, $callback);
+            return $store->lock($key.':lock', $this->lockSeconds)->block($this->lockSeconds, $callback);
         } catch (LockTimeoutException) {
             return $callback();
         }

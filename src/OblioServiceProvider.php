@@ -36,6 +36,7 @@ class OblioServiceProvider extends ServiceProvider
                 $app->make(Factory::class),
                 is_string($store) && $store !== '' ? $store : null,
                 $app->make(OblioManager::class)->leeway(),
+                $app->make(OblioManager::class)->tokenLockSeconds(),
             );
         });
     }

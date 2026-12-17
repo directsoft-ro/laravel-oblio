@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Cache\ArrayStore;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -270,4 +271,37 @@ it('stores the request_time it filled in, so the cached token keeps its age', fu
 
     expect(Cache::get($key))->toHaveKey('request_time', $token->request_time)
         ->and(app(TokenStore::class)->get($key)?->request_time)->toBe($token->request_time);
+});
+
+it('sizes the token lock to the longest token request', function (array $config, int $seconds) {
+    config($config);
+
+    expect(app(OblioManager::class)->tokenLockSeconds())->toBe($seconds);
+})->with([
+    'defaults' => [['oblio.timeout' => 30, 'oblio.retry.times' => 3, 'oblio.retry.sleep_ms' => 1000], 92],
+    'no retries' => [['oblio.timeout' => 30, 'oblio.retry.times' => 1], 30],
+    'short timeout keeps a minimum' => [['oblio.timeout' => 2, 'oblio.retry.times' => 1], 10],
+    'invalid values' => [['oblio.timeout' => 'x', 'oblio.retry.times' => 'x', 'oblio.retry.sleep_ms' => 'x'], 30],
+]);
+
+it('holds the cache lock as long as a token request can take', function () {
+    $store = new class extends ArrayStore
+    {
+        /** @var array<int, int> */
+        public array $seconds = [];
+
+        public function lock($name, $seconds = 0, $owner = null)
+        {
+            $this->seconds[] = $seconds;
+
+            return parent::lock($name, $seconds, $owner);
+        }
+    };
+
+    Cache::extend('spy', fn () => Cache::repository($store));
+    config(['cache.stores.spy' => ['driver' => 'spy'], 'oblio.token.cache_store' => 'spy', 'oblio.timeout' => 20, 'oblio.retry.times' => 2, 'oblio.retry.sleep_ms' => 500]);
+
+    app(TokenStore::class)->withLock('key', fn (): bool => true);
+
+    expect($store->seconds)->toBe([41]);
 });

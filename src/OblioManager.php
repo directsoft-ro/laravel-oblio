@@ -97,6 +97,23 @@ class OblioManager extends Manager
         }
     }
 
+    /**
+     * How long a token request can take in the worst case: every attempt hits
+     * the timeout, plus the pauses between attempts. Used for the token lock.
+     */
+    public function tokenLockSeconds(): int
+    {
+        $timeout = $this->config->get('oblio.timeout');
+        $times = $this->config->get('oblio.retry.times');
+        $sleep = $this->config->get('oblio.retry.sleep_ms');
+
+        $timeout = is_numeric($timeout) ? (int) $timeout : 30;
+        $times = is_numeric($times) ? max(1, (int) $times) : 1;
+        $sleep = is_numeric($sleep) ? max(0, (int) $sleep) : 1000;
+
+        return max(10, $timeout * $times + (int) ceil($sleep * ($times - 1) / 1000));
+    }
+
     public function leeway(): int
     {
         $leeway = $this->config->get('oblio.token.leeway');

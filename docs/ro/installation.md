@@ -92,4 +92,4 @@ Oblio::series('RO99999999'); // altă firmă din același cont
 
 Oblio permite 30 de cereri la 100 de secunde pentru crearea documentelor și 30 de cereri la 10 secunde pentru restul. Pachetul reîncearcă la HTTP 429 și la erori de conexiune, de `retry.times` ori în total.
 
-Crearea documentelor (`POST /docs/*`) se reîncearcă **doar dacă payload-ul are `idempotencyKey`**, astfel încât o reîncercare să nu poată crea o factură duplicat. Setează `OBLIO_RETRY_TIMES=1` pentru a dezactiva reîncercările.
+Citirile, editarea documentelor și cancel/restore se reîncearcă întotdeauna. Cererile care nu trebuie executate de două ori (crearea documentelor, încasarea, ștergerea, trimiterea e-Factura, modificarea webhook-urilor) se reîncearcă **doar dacă payload-ul are `idempotencyKey`**, astfel încât o reîncercare să nu poată crea o factură duplicat sau înregistra o încasare de două ori. Setează `OBLIO_RETRY_TIMES=1` pentru a dezactiva reîncercările.

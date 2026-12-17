@@ -11,8 +11,9 @@ return [
      * - "log": logs each request (personal data redacted) instead of sending it.
      * - "null": sends nothing and returns empty responses.
      *
-     * Any other or empty value falls back to "null". Oblio::fake() switches
-     * the driver to "fake" in tests.
+     * An empty value falls back to "null"; an unknown name throws an
+     * InvalidArgumentException. Oblio::fake() switches the driver to "fake"
+     * in tests.
      *
      * Env: OBLIO_DRIVER. Default: "oblio".
      */
@@ -63,8 +64,10 @@ return [
 
     /*
     | Retries on HTTP 429 and connection errors. "times" is the total number
-    | of attempts. Document creation is only retried when it carries an
-    | idempotencyKey, so retries never create duplicates.
+    | of attempts. Reads, edits and cancel/restore are retried. Document
+    | creation, collect, delete, e-invoice sending and webhook changes are
+    | only retried when they carry an idempotencyKey, so retries never
+    | create duplicates.
     */
     'retry' => [
 

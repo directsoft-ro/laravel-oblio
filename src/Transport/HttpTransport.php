@@ -43,7 +43,7 @@ class HttpTransport implements Transport
     #[Override]
     public function send(string $method, string $path, array $payload, bool $asJson, ?string $token): array
     {
-        $request = $this->withToken($token, $this->shouldRetry($method, $payload));
+        $request = $this->withToken($token, $this->shouldRetry($method, $path, $payload));
 
         $response = $this->attempt(fn (): Response => match ($method) {
             'GET' => $request->get($path, $payload),
@@ -73,13 +73,20 @@ class HttpTransport implements Transport
     }
 
     /**
-     * Retrying a POST is only safe when Oblio can de-duplicate it.
+     * Only requests that can be repeated safely are retried: reads, edits,
+     * cancel/restore, and any request Oblio de-duplicates by idempotencyKey.
+     * A timed-out collect or delete may already have been applied, so repeating
+     * it could record a payment twice or report a successful delete as failed.
      *
      * @param  array<string, mixed>  $payload
      */
-    protected function shouldRetry(string $method, array $payload): bool
+    protected function shouldRetry(string $method, string $path, array $payload): bool
     {
-        return $method !== 'POST' || isset($payload['idempotencyKey']);
+        if (isset($payload['idempotencyKey'])) {
+            return true;
+        }
+
+        return $method === 'GET' || ($method === 'PUT' && ! str_ends_with($path, '/collect'));
     }
 
     /**

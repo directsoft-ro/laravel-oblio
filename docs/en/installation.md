@@ -92,4 +92,4 @@ Oblio::series('RO99999999'); // another company on the same account
 
 Oblio allows 30 requests per 100 seconds for document creation and 30 requests per 10 seconds for everything else. The package retries HTTP 429 and connection errors `retry.times` times in total.
 
-Document creation (`POST /docs/*`) is retried **only when the payload has an `idempotencyKey`**, so a retry can never create a duplicate invoice. Set `OBLIO_RETRY_TIMES=1` to disable retries.
+Reads, document edits and cancel/restore are always retried. Requests that must not run twice (document creation, collect, delete, e-invoice sending, webhook changes) are retried **only when the payload has an `idempotencyKey`**, so a retry can never create a duplicate invoice or record a payment twice. Set `OBLIO_RETRY_TIMES=1` to disable retries.

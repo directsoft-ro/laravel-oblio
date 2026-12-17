@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Oblio\Oblio\Enums\DocumentType;
 use Oblio\Oblio\Exceptions\OblioException;
 use Oblio\Oblio\Facades\Oblio;
 
@@ -88,3 +89,38 @@ it('requires a base uri', function () {
 
     Oblio::series();
 })->throws(UnexpectedValueException::class, 'base URI');
+
+it('does not retry a collect without an idempotency key', function () {
+    Http::fakeSequence()->push(['statusMessage' => 'Too many requests'], 429);
+
+    expect(fn () => Oblio::collectInvoice('FCT', 1, ['type' => 'Chitanta']))->toThrow(OblioException::class);
+
+    Http::assertSentCount(1);
+});
+
+it('does not retry a delete without an idempotency key', function () {
+    Http::fakeSequence()->push(['statusMessage' => 'Too many requests'], 429);
+
+    expect(fn () => Oblio::deleteDocument(DocumentType::Invoice, 'FCT', 1))->toThrow(OblioException::class);
+
+    Http::assertSentCount(1);
+});
+
+it('retries a delete with an idempotency key', function () use ($ok) {
+    Http::fakeSequence()->push(['statusMessage' => 'Too many requests'], 429)->push($ok);
+
+    Oblio::deleteDocument(DocumentType::Invoice, 'FCT', 1, idempotencyKey: 'k');
+
+    Http::assertSentCount(2);
+});
+
+it('retries cancel and document edits', function () use ($ok) {
+    Http::fakeSequence()
+        ->push(['statusMessage' => 'Too many requests'], 429)->push($ok)
+        ->push(['statusMessage' => 'Too many requests'], 429)->push($ok);
+
+    Oblio::cancelDocument(DocumentType::Invoice, 'FCT', 1);
+    Oblio::updateInvoice(['seriesName' => 'FCT', 'number' => '1']);
+
+    Http::assertSentCount(4);
+});

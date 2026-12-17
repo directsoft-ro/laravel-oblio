@@ -40,8 +40,8 @@ Manual tokens still work and take precedence: `Oblio::withToken($token)` (string
 ### 3. Call the API
 
 - nomenclatures: `companies()`, `vatRates()`, `clients($filters)`, `products($filters)`, `series()`, `languages()`, `management()`; each returns a `Collection` of typed readonly DTOs (`VatRateData`, `ClientData`, `ProductData` with `stock`, ...) from `Data\Responses`, with numbers/flags already cast and the original payload in `->raw`
-- create: `createInvoice()`, `createProforma()`, `createNotice()` with the readonly DTOs `Data\Requests\Invoice` / `Proforma` / `Notice` (named arguments; `cif`, `seriesName`, `client` required) or a plain array; return `DocumentData` (`seriesName`, `number`, `link`)
-- manage: `getDocument`, `cancelDocument`, `restoreDocument`, `deleteDocument` (take `Enums\DocumentType`), `collectInvoice`, `listInvoices(new InvoiceListFilter(issuedAfter: '2026-01-01', collected: false, page: 0))` returns `Collection<InvoiceData>`
+- create: `createInvoice()`, `createProforma()`, `createNotice()`, `createTaxReceipt()` with the readonly DTOs `Data\Requests\Invoice` / `Proforma` / `Notice` / `TaxReceipt` (bon fiscal: invoice fields plus `operations: [new Operation(OperationType::Cash, 20)]`, types `cash`/`card`/`voucher`/`modern`) (named arguments; `cif`, `seriesName`, `client` required) or a plain array; return `DocumentData` (`seriesName`, `number`, `link`)
+- manage: `getDocument`, `cancelDocument`, `restoreDocument`, `deleteDocument` (take `Enums\DocumentType`), `collectInvoice`, `listInvoices(new InvoiceListFilter(issuedAfter: '2026-01-01', collected: false, page: 0))` returns `Collection<InvoiceData>`; `listTaxReceipts()` takes the same filter
 - SPV: `sendEinvoice()` returns `EinvoiceStatusData` (`->status()` enum, `isSent()`, `hasErrors()`), `downloadEinvoice()` (raw archive string)
 - webhooks: `createWebhook(WebhookTopic, $url, $apiKey)`, `webhooks()`, `deleteWebhook($id)`; answer verification with `Oblio::webhookVerificationResponse($request)`
 - every method taking a CIF defaults to `config('oblio.cif')`; with neither set it throws `Oblio\Oblio\Exceptions\OblioCifMissingException`

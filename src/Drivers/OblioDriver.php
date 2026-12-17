@@ -14,6 +14,7 @@ use Oblio\Oblio\Data\Requests\Invoice;
 use Oblio\Oblio\Data\Requests\InvoiceListFilter;
 use Oblio\Oblio\Data\Requests\Notice;
 use Oblio\Oblio\Data\Requests\Proforma;
+use Oblio\Oblio\Data\Requests\TaxReceipt;
 use Oblio\Oblio\Data\Responses\AccessToken;
 use Oblio\Oblio\Data\Responses\ClientData;
 use Oblio\Oblio\Data\Responses\CompanyData;
@@ -199,6 +200,12 @@ class OblioDriver implements OblioDriverInterface
     }
 
     #[Override]
+    public function createTaxReceipt(TaxReceipt|array $payload): DocumentData
+    {
+        return $this->createDocument(DocumentType::TaxReceipt, $payload);
+    }
+
+    #[Override]
     public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData
     {
         return $this->document('GET', 'docs/'.$type->value, $seriesName, $number, $cif);
@@ -238,14 +245,13 @@ class OblioDriver implements OblioDriverInterface
     #[Override]
     public function listInvoices(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection
     {
-        $filters = $filters instanceof InvoiceListFilter ? $filters->toArray() : $filters;
+        return $this->listDocuments(DocumentType::Invoice, $filters, $cif);
+    }
 
-        return InvoiceData::collect(
-            $this->send('GET', 'docs/invoice/list', [
-                'cif' => $this->cif($cif),
-                ...$filters,
-            ]),
-        );
+    #[Override]
+    public function listTaxReceipts(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection
+    {
+        return $this->listDocuments(DocumentType::TaxReceipt, $filters, $cif);
     }
 
     #[Override]
@@ -356,6 +362,22 @@ class OblioDriver implements OblioDriverInterface
         $payload['cif'] ??= $this->cif(null);
 
         return DocumentData::fromArray($this->send('POST', 'docs/'.$type->value, $payload));
+    }
+
+    /**
+     * @param  InvoiceListFilter|array<string, mixed>  $filters
+     * @return Collection<int, InvoiceData>
+     */
+    protected function listDocuments(DocumentType $type, InvoiceListFilter|array $filters, ?string $cif): Collection
+    {
+        $filters = $filters instanceof InvoiceListFilter ? $filters->toArray() : $filters;
+
+        return InvoiceData::collect(
+            $this->send('GET', 'docs/'.$type->value.'/list', [
+                'cif' => $this->cif($cif),
+                ...$filters,
+            ]),
+        );
     }
 
     /**

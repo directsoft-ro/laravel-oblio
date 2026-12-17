@@ -1,6 +1,6 @@
 [🇬🇧 English](../en/documents.md) | 🇷🇴 Română
 
-# Documente: facturi, proforme, avize
+# Documente: facturi, proforme, avize, bonuri fiscale
 
 > Documentația oficială a API-ului Oblio: [oblio.eu/api](https://www.oblio.eu/api)
 
@@ -21,12 +21,14 @@
   - [Stornare parțială](#stornare-parțială)
   - [Număr manual](#număr-manual)
   - [Proformă și aviz](#proformă-și-aviz)
+  - [Bon fiscal](#bon-fiscal)
   - [Referință DTO](#referință-dto)
 - [Citirea unui document: `GET /docs/{type}`](#citirea-unui-document-get-docstype)
 - [Anulare și restaurare: `PUT /docs/{type}/cancel|restore`](#anulare-și-restaurare-put-docstypecancelrestore)
 - [Ștergere: `DELETE /docs/{type}`](#ștergere-delete-docstype)
 - [Încasare: `PUT /docs/invoice/collect`](#încasare-put-docsinvoicecollect)
 - [Listarea facturilor: `GET /docs/invoice/list`](#listarea-facturilor-get-docsinvoicelist)
+- [Listarea bonurilor fiscale: `GET /docs/tax_receipt/list`](#listarea-bonurilor-fiscale-get-docstax_receiptlist)
 
 ## Crearea documentelor
 
@@ -35,12 +37,14 @@
 | `POST /docs/invoice` | `Oblio::createInvoice()` | `Data\Requests\Invoice` |
 | `POST /docs/proforma` | `Oblio::createProforma()` | `Data\Requests\Proforma` |
 | `POST /docs/notice` | `Oblio::createNotice()` | `Data\Requests\Notice` |
+| `POST /docs/tax_receipt` | `Oblio::createTaxReceipt()` | `Data\Requests\TaxReceipt` |
 
 | Document | Când se folosește |
 |---|---|
 | **Factură** (`Invoice`) | Documentul fiscal care înregistrează vânzarea. Se emite la livrarea bunurilor sau la prestarea serviciului, ori la încasarea unui avans. Generează TVA de plată, intră în contabilitate și se trimite în SPV (e-Factura). Nu se poate modifica după emitere: se corectează prin stornare. |
 | **Proformă** (`Proforma`) | Ofertă sau cerere de plată înainte de vânzare. Nu are valoare fiscală, nu generează TVA, nu se trimite în SPV și nu afectează stocul. Clientul plătește pe baza ei, apoi emiți factura din proformă (`referenceDocument`). |
 | **Aviz de însoțire a mărfii** (`Notice`) | Însoțește marfa la transport sau la livrare, când factura nu se emite pe loc (de exemplu livrări facturate ulterior, transfer între gestiuni, marfă trimisă în consignație sau spre probă). Descarcă stocul (`useStock`), conține date despre delegat și mijlocul de transport (`deputyName`, `deputyAuto`), dar nu generează TVA. Ulterior se emite factura pe baza avizului. |
+| **Bon fiscal** (`TaxReceipt`) | Documentul pentru o vânzare cu amănuntul plătită pe loc, de obicei către o persoană fizică. Are aceleași câmpuri ca factura, plus `operations`: cum a fost încasată suma (numerar, card, voucher, plată modernă). |
 
 Flux tipic: proformă → plată → factură; sau aviz → livrare → factură.
 
@@ -232,7 +236,7 @@ Oblio::createInvoice(new Invoice(
 ));
 ```
 
-`DocumentType` și `ReferenceDocumentType` numesc aceleași trei documente. Când ai deja un `DocumentType`, convertește-l cu `referenceType()`:
+`ReferenceDocumentType` numește factura, proforma și avizul. Când ai deja un `DocumentType`, convertește-l cu `referenceType()` (un bon fiscal nu poate fi document de referință, deci `DocumentType::TaxReceipt->referenceType()` aruncă `LogicException`):
 
 ```php
 new ReferenceDocument(DocumentType::Proforma->referenceType(), 'PR', '0008');
@@ -283,11 +287,30 @@ $notice = Oblio::createNotice(new Notice(
 ));
 ```
 
+### Bon fiscal
+
+Bonul fiscal primește aceleași câmpuri ca factura, plus `operations`: câte un `Operation` pentru fiecare modalitate de plată, cu suma ei.
+
+```php
+use Oblio\Oblio\Data\Requests\{Operation, TaxReceipt};
+use Oblio\Oblio\Enums\OperationType;
+
+$receipt = Oblio::createTaxReceipt(new TaxReceipt(
+    cif: $cif, seriesName: 'BF', client: new Client(name: 'Persoana fizica'), products: $products,
+    operations: [
+        new Operation(OperationType::Cash, 15),
+        new Operation(OperationType::Card, 5),
+    ],
+));
+```
+
+Tipuri de plată (`OperationType`): `Cash` (`cash`, numerar), `Card` (`card`), `Voucher` (`voucher`), `Modern` (`modern`, plată modernă).
+
 ### Referință DTO
 
 Câmpurile **îngroșate** sunt obligatorii.
 
-`Invoice`, `Proforma`, `Notice` (comune):
+`Invoice`, `Proforma`, `Notice`, `TaxReceipt` (comune):
 
 | Proprietate | Tip | Note |
 |---|---|---|
@@ -313,7 +336,7 @@ Câmpurile **îngroșate** sunt obligatorii.
 | `clientAccountReference` | string | BT-19 |
 | `idempotencyKey` | string | deduplicare, permite reîncercări sigure |
 
-Doar pe `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `referenceDocument`, `collect`, `useStock`, `spvExtern`. Doar pe `Proforma`: `noticeNumber`. Doar pe `Notice`: `useStock`.
+Doar pe `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `referenceDocument`, `collect`, `useStock`, `spvExtern`. Doar pe `Proforma`: `noticeNumber`. Doar pe `Notice`: `useStock`. `TaxReceipt` are toate câmpurile din `Invoice`, plus `operations`.
 
 `Product`: **`name`**, **`price`**, `quantity` (implicit 1), `code`, `codeClient`, `codeEAN`, `description`, `measuringUnit`, `currency`, `exchangeRate`, `vatName`, `vatPercentage`, `vatIncluded`, `management`, `productType` (`ProductType`), `nameTranslation`, `measuringUnitTranslation`, `save`.
 
@@ -324,6 +347,8 @@ Doar pe `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `refer
 `ClientLocation`: **`name`**, **`identity`**, **`country`**, **`state`**, **`city`**, **`address`**, `postalCode`.
 
 `Collect`: **`type`** (`CollectType`), `seriesName`, `documentNumber`, `value`, `issueDate`, `mentions`.
+
+`Operation`: **`type`** (`OperationType`), **`value`**.
 
 `ReferenceDocument`: **`type`** (`ReferenceDocumentType`), **`seriesName`**, **`number`**, `refund`.
 
@@ -345,7 +370,7 @@ foreach ($doc->collects as $collect) {   // Collection<int, CollectData>
 }
 ```
 
-`DocumentType` este `Invoice`, `Proforma` sau `Notice`. La fel pentru anulare, restaurare și ștergere.
+`DocumentType` este `Invoice`, `Proforma`, `Notice` sau `TaxReceipt`. La fel pentru anulare, restaurare și ștergere.
 
 ## Anulare și restaurare: `PUT /docs/{type}/cancel|restore`
 
@@ -418,3 +443,11 @@ foreach ($invoices as $invoice) {
 - `client`, `einvoiceStatus`, `products` și `collects`.
 
 Celelalte câmpuri returnate de Oblio (`issuerName`, `mentions`, ...) sunt în `$invoice->raw`. Funcționează și un array simplu de filtre.
+
+## Listarea bonurilor fiscale: `GET /docs/tax_receipt/list`
+
+Primește aceleași filtre ca facturile și returnează tot `InvoiceData`:
+
+```php
+$receipts = Oblio::listTaxReceipts(new InvoiceListFilter(issuedAfter: '2026-01-01', withCollects: true));
+```

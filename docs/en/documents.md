@@ -1,6 +1,6 @@
 🇬🇧 English | [🇷🇴 Română](../ro/documents.md)
 
-# Documents: invoices, proformas, notices
+# Documents: invoices, proformas, notices, tax receipts
 
 > Official Oblio API reference: [oblio.eu/api](https://www.oblio.eu/api)
 
@@ -21,12 +21,14 @@
   - [Partial credit note](#partial-credit-note)
   - [Manual number](#manual-number)
   - [Proforma and notice](#proforma-and-notice)
+  - [Tax receipt](#tax-receipt)
   - [DTO reference](#dto-reference)
 - [Reading a document: `GET /docs/{type}`](#reading-a-document-get-docstype)
 - [Cancel and restore: `PUT /docs/{type}/cancel|restore`](#cancel-and-restore-put-docstypecancelrestore)
 - [Delete: `DELETE /docs/{type}`](#delete-delete-docstype)
 - [Collecting payment: `PUT /docs/invoice/collect`](#collecting-payment-put-docsinvoicecollect)
 - [Listing invoices: `GET /docs/invoice/list`](#listing-invoices-get-docsinvoicelist)
+- [Listing tax receipts: `GET /docs/tax_receipt/list`](#listing-tax-receipts-get-docstax_receiptlist)
 
 ## Creating documents
 
@@ -35,12 +37,14 @@
 | `POST /docs/invoice` | `Oblio::createInvoice()` | `Data\Requests\Invoice` |
 | `POST /docs/proforma` | `Oblio::createProforma()` | `Data\Requests\Proforma` |
 | `POST /docs/notice` | `Oblio::createNotice()` | `Data\Requests\Notice` |
+| `POST /docs/tax_receipt` | `Oblio::createTaxReceipt()` | `Data\Requests\TaxReceipt` |
 
 | Document | When to use it |
 |---|---|
 | **Invoice** (`Invoice`) | The fiscal document that records the sale. Issued when goods are delivered or a service is performed, or when an advance payment is received. It creates VAT due, goes into the accounts and is sent to SPV (e-Factura). It cannot be changed after it is issued: it is corrected with a credit note (storno). |
 | **Proforma** (`Proforma`) | A quote or payment request before the sale. It has no fiscal value, creates no VAT, is not sent to SPV and does not affect stock. The client pays based on it, then you issue the invoice from the proforma (`referenceDocument`). |
 | **Notice** (`Notice`, aviz de însoțire a mărfii) | A delivery note that accompanies goods in transport or on delivery when the invoice is not issued on the spot (for example deliveries invoiced later, transfers between warehouses, goods sent on consignment or for trial). It moves stock (`useStock`) and holds delegate and transport data (`deputyName`, `deputyAuto`), but creates no VAT. The invoice is issued later, based on the notice. |
+| **Tax receipt** (`TaxReceipt`, bon fiscal) | The receipt for a retail sale paid on the spot, usually to an individual. It has the same fields as an invoice, plus `operations`: how the amount was paid (cash, card, voucher, modern payment). |
 
 Typical flows: proforma → payment → invoice; or notice → delivery → invoice.
 
@@ -232,7 +236,7 @@ Oblio::createInvoice(new Invoice(
 ));
 ```
 
-`DocumentType` and `ReferenceDocumentType` name the same three documents. When you already have a `DocumentType`, convert it with `referenceType()`:
+`ReferenceDocumentType` names the invoice, the proforma and the notice. When you already have a `DocumentType`, convert it with `referenceType()` (a tax receipt cannot be a reference document, so `DocumentType::TaxReceipt->referenceType()` throws a `LogicException`):
 
 ```php
 new ReferenceDocument(DocumentType::Proforma->referenceType(), 'PR', '0008');
@@ -283,11 +287,30 @@ $notice = Oblio::createNotice(new Notice(
 ));
 ```
 
+### Tax receipt
+
+A tax receipt takes the same fields as an invoice, plus `operations`: one `Operation` per payment method, with its amount.
+
+```php
+use Oblio\Oblio\Data\Requests\{Operation, TaxReceipt};
+use Oblio\Oblio\Enums\OperationType;
+
+$receipt = Oblio::createTaxReceipt(new TaxReceipt(
+    cif: $cif, seriesName: 'BF', client: new Client(name: 'Persoana fizica'), products: $products,
+    operations: [
+        new Operation(OperationType::Cash, 15),
+        new Operation(OperationType::Card, 5),
+    ],
+));
+```
+
+Payment types (`OperationType`): `Cash` (`cash`), `Card` (`card`), `Voucher` (`voucher`), `Modern` (`modern`, modern payment methods).
+
 ### DTO reference
 
 **Bold** fields are required.
 
-`Invoice`, `Proforma`, `Notice` (shared):
+`Invoice`, `Proforma`, `Notice`, `TaxReceipt` (shared):
 
 | Property | Type | Notes |
 |---|---|---|
@@ -313,7 +336,7 @@ $notice = Oblio::createNotice(new Notice(
 | `clientAccountReference` | string | BT-19 |
 | `idempotencyKey` | string | de-duplication, enables safe retries |
 
-Only on `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `referenceDocument`, `collect`, `useStock`, `spvExtern`. Only on `Proforma`: `noticeNumber`. Only on `Notice`: `useStock`.
+Only on `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `referenceDocument`, `collect`, `useStock`, `spvExtern`. Only on `Proforma`: `noticeNumber`. Only on `Notice`: `useStock`. `TaxReceipt` has every `Invoice` field, plus `operations`.
 
 `Product`: **`name`**, **`price`**, `quantity` (default 1), `code`, `codeClient`, `codeEAN`, `description`, `measuringUnit`, `currency`, `exchangeRate`, `vatName`, `vatPercentage`, `vatIncluded`, `management`, `productType` (`ProductType`), `nameTranslation`, `measuringUnitTranslation`, `save`.
 
@@ -324,6 +347,8 @@ Only on `Invoice`: `noticeNumber` (BT-16), `deliveryDate`, `collectDate`, `refer
 `ClientLocation`: **`name`**, **`identity`**, **`country`**, **`state`**, **`city`**, **`address`**, `postalCode`.
 
 `Collect`: **`type`** (`CollectType`), `seriesName`, `documentNumber`, `value`, `issueDate`, `mentions`.
+
+`Operation`: **`type`** (`OperationType`), **`value`**.
 
 `ReferenceDocument`: **`type`** (`ReferenceDocumentType`), **`seriesName`**, **`number`**, `refund`.
 
@@ -345,7 +370,7 @@ foreach ($doc->collects as $collect) {   // Collection<int, CollectData>
 }
 ```
 
-`DocumentType` is `Invoice`, `Proforma` or `Notice`. The same applies to cancel, restore and delete.
+`DocumentType` is `Invoice`, `Proforma`, `Notice` or `TaxReceipt`. The same applies to cancel, restore and delete.
 
 ## Cancel and restore: `PUT /docs/{type}/cancel|restore`
 
@@ -418,3 +443,11 @@ foreach ($invoices as $invoice) {
 - `client`, `einvoiceStatus`, `products` and `collects`.
 
 Other fields Oblio returns (`issuerName`, `mentions`, ...) are in `$invoice->raw`. A plain array of filters works as well.
+
+## Listing tax receipts: `GET /docs/tax_receipt/list`
+
+Takes the same filters as invoices and returns the same `InvoiceData`:
+
+```php
+$receipts = Oblio::listTaxReceipts(new InvoiceListFilter(issuedAfter: '2026-01-01', withCollects: true));
+```

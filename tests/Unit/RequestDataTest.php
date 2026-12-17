@@ -103,4 +103,6 @@ it('maps document types to reference types', function () {
     expect(DocumentType::Invoice->referenceType())->toBe(ReferenceDocumentType::Invoice)
         ->and(DocumentType::Proforma->referenceType())->toBe(ReferenceDocumentType::Proforma)
         ->and(DocumentType::Notice->referenceType())->toBe(ReferenceDocumentType::Notice);
+
+    expect(fn () => DocumentType::TaxReceipt->referenceType())->toThrow(LogicException::class);
 });

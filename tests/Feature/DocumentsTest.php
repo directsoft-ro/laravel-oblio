@@ -8,9 +8,12 @@ use Oblio\Oblio\Data\Requests\Client;
 use Oblio\Oblio\Data\Requests\Collect;
 use Oblio\Oblio\Data\Requests\Invoice;
 use Oblio\Oblio\Data\Requests\InvoiceListFilter;
+use Oblio\Oblio\Data\Requests\Operation;
 use Oblio\Oblio\Data\Requests\Product;
+use Oblio\Oblio\Data\Requests\TaxReceipt;
 use Oblio\Oblio\Enums\CollectType;
 use Oblio\Oblio\Enums\DocumentType;
+use Oblio\Oblio\Enums\OperationType;
 use Oblio\Oblio\Facades\Oblio;
 
 beforeEach(function () {
@@ -96,5 +99,28 @@ it('lists invoices', function () {
     Oblio::listInvoices(new InvoiceListFilter(issuedAfter: '2026-01-01'));
 
     Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://www.oblio.eu/api/docs/invoice/list?')
+        && $request['issuedAfter'] === '2026-01-01');
+});
+
+it('creates a tax receipt with its payment operations', function () {
+    Oblio::createTaxReceipt(new TaxReceipt(
+        cif: 'RO123',
+        seriesName: 'BF',
+        client: new Client(name: 'Persoana fizica'),
+        products: [new Product(name: 'Cafea', price: 20)],
+        operations: [new Operation(OperationType::Cash, 15), new Operation(OperationType::Card, 5.5)],
+    ));
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+        && $request->url() === 'https://www.oblio.eu/api/docs/tax_receipt'
+        && $request->isJson()
+        && $request['operations'] === [['type' => 'cash', 'value' => 15], ['type' => 'card', 'value' => 5.5]]);
+});
+
+it('lists tax receipts', function () {
+    Oblio::listTaxReceipts(new InvoiceListFilter(issuedAfter: '2026-01-01'));
+
+    Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://www.oblio.eu/api/docs/tax_receipt/list?')
+        && $request['cif'] === 'RO123'
         && $request['issuedAfter'] === '2026-01-01');
 });

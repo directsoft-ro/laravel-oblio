@@ -11,6 +11,7 @@ use Oblio\Oblio\Data\Requests\Invoice;
 use Oblio\Oblio\Data\Requests\InvoiceListFilter;
 use Oblio\Oblio\Data\Requests\Notice;
 use Oblio\Oblio\Data\Requests\Proforma;
+use Oblio\Oblio\Data\Requests\TaxReceipt;
 use Oblio\Oblio\Data\Responses\AccessToken;
 use Oblio\Oblio\Data\Responses\ClientData;
 use Oblio\Oblio\Data\Responses\CompanyData;
@@ -93,6 +94,11 @@ interface OblioDriverInterface
      */
     public function createNotice(Notice|array $payload): DocumentData;
 
+    /**
+     * @param  TaxReceipt|array<string, mixed>  $payload
+     */
+    public function createTaxReceipt(TaxReceipt|array $payload): DocumentData;
+
     public function getDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
 
     public function cancelDocument(DocumentType $type, string $seriesName, int|string $number, ?string $cif = null): DocumentData;
@@ -111,6 +117,12 @@ interface OblioDriverInterface
      * @return Collection<int, InvoiceData>
      */
     public function listInvoices(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection;
+
+    /**
+     * @param  InvoiceListFilter|array<string, mixed>  $filters
+     * @return Collection<int, InvoiceData>
+     */
+    public function listTaxReceipts(InvoiceListFilter|array $filters = [], ?string $cif = null): Collection;
 
     public function sendEinvoice(string $seriesName, int|string $number, ?string $cif = null): EinvoiceStatusData;
 
